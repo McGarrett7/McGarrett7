@@ -1,6 +1,6 @@
 """Draw the animated Overview universe (flat, line-drawn, light and dark) into assets/. Run: python scripts/universe.py
 
-Areas of interest are planets on uneven, tilted orbits around SONTUNG (faster when closer, as in Kepler's laws).
+Areas of interest are planets on uneven, tilted orbits around a sun named after what they share (faster when closer, as in Kepler's laws).
 Hobbies are the moons of a ringed planet. Names can be edited below; "start" values were chosen so labels rarely meet.
 """
 import math
@@ -11,8 +11,8 @@ from art_kit import ASSETS, ICONS, THEMES, escape, fonts, text
 # icon, label, colour, radius, orbit (half-width, half-height, tilt), seconds per lap, direction, start
 LAYOUTS = {
     "wide": dict(
-        size=(900, 440), sun=(290, 226, 37), giant=(746, 226, 31), galaxy=(846, 46, .55), belt=(172, 118, 176),
-        planets=[("statistics", "Statistics", "orange", 15, (98, 74, -12), 40, 1, 0.896), ("graph", "Graph learning", "teal", 18, (130, 100, 172), 80, 1, 0.979),
+        size=(900, 440), sun=(290, 226, 32), giant=(746, 226, 31), galaxy=(846, 46, .55), belt=(172, 118, 176),
+        planets=[("statistics", "Statistics", "orange", 15, (100, 79, -12), 40, 1, 0.896), ("graph", "Graph learning", "teal", 18, (130, 100, 172), 80, 1, 0.979),
                  ("brain", "Machine learning", "violet", 21, (154, 122, -8), 80, 1, 0.833), ("knowledge", "Knowledge graphs", "gold", 16, (178, 140, 188), 80, 1, 0.562),
                  ("data", "Data engineering", "blue", 25, (206, 152, 174), 80, 1, 0.792)],
         moons=[("tennis", "Tennis", "green", 12, (64, 56, -20), 60, 1, 0.312), ("football", "Football", "green", 14, (64, 56, -20), 60, 1, 0.583),
@@ -29,7 +29,7 @@ LAYOUTS = {
                ("film", "Films", "green", 14, (140, 128, 84), 60, 1, 0.708), ("camera", "Photography", "green", 16, (140, 128, 84), 60, 1, 0.604),
                ("plane", "Travelling", "green", 15, (172, 136, 94), 60, 1, 0.938)]),
 }
-NAME = "SONTUNG"
+THEME = ("DATA", "SCIENCE")  # written on the sun, one word per line
 STEPS = 40
 PALETTE = {
     "light": dict(blue="#0a84d0", orange="#d1560f", teal="#0b8a83", violet="#7a45d6", gold="#a8740a", green="#1f8a42"),
@@ -67,7 +67,7 @@ def orbit(centre, shape, direction):
 
 
 def label(name, r, size, t):
-    return text(0, r + size + 3, size, t["ink"], name, "LabelBold", "middle", t["bg"], 5)
+    return text(0, r + size + 3, size, t["ink"], name, "LabelBold", "middle")
 
 
 def travel(path, fractions, seconds, begin, turn=False):
@@ -124,6 +124,18 @@ def crescent(r, color, turn=""):
     return f'<g>{turn}<path d="M0 {-r}A{r} {r} 0 0 1 0 {r}A{r * 1.7:.1f} {r * 1.7:.1f} 0 0 0 0 {-r}Z" fill="{color}" opacity=".26"/></g>'
 
 
+def star(r, size):
+    """Bright sun centred on (0, 0) with two turning crowns of flames and the common theme of its planets written on it."""
+    def crown(points, tip, base):
+        return "M" + "L".join(f"{k * math.sin(a):.1f} {-k * math.cos(a):.1f}" for i in range(points * 2) for k, a in ((base if i % 2 else tip, math.pi * i / points),)) + "Z"
+
+    glow = "".join(f'<circle class="glow" style="animation-delay:{d}s" r="{r + 2}" fill="none" stroke="#ff9f1c" stroke-width="2" opacity="0"/>' for d in (0, 2))
+    flames = (spin(f'<path d="{crown(12, r * 1.24, r * 1.02)}" fill="#ff8a1f" opacity=".55" stroke="#ff8a1f" stroke-width="2" stroke-linejoin="round"/>', 60)
+              + spin(f'<path d="{crown(12, r * 1.14, r)}" fill="#ffb020" stroke="#ffb020" stroke-width="2" stroke-linejoin="round"/>', -45))
+    words = "".join(text(0, y, size, "#4a2500", word, "Display", "middle") for word, y in zip(THEME, (-size * .2, size * .95)))
+    return f'{glow}{flames}<circle r="{r}" fill="#ffd24a"/>{words}'
+
+
 def universe(theme, layout):
     t, colors = THEMES[theme], PALETTE[theme]
     plan = LAYOUTS[layout]
@@ -135,11 +147,10 @@ def universe(theme, layout):
     css = (fonts("Display", "LabelBold") +
            "@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}.tw{animation:tw 4s ease-in-out infinite}"
            "@keyframes glow{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.8);opacity:0}}.glow{transform-box:fill-box;transform-origin:center;animation:glow 4s ease-out infinite}"
-           "@keyframes ray{0%,100%{stroke-dashoffset:0}50%{stroke-dashoffset:5}}.ray{animation:ray 1.8s ease-in-out infinite}"
            "@keyframes belt{to{stroke-dashoffset:-310}}.belt{animation:belt 60s linear infinite}.belt.b{animation-duration:84s}"
            "@keyframes meteor{0%,88%{transform:none;opacity:0}89%{opacity:1}100%{transform:translate(-300px,160px);opacity:0}}.meteor{animation:meteor 10s ease-in infinite}"
            "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(NAME)}. Areas of interest: {escape(", ".join(names[0]))}. Hobbies: {escape(", ".join(names[1]))}">',
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(" ".join(THEME).title())}. Areas of interest: {escape(", ".join(names[0]))}. Hobbies: {escape(", ".join(names[1]))}">',
            f'<style>{css}</style><defs><clipPath id="frame"><rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="13"/></clipPath>'
            f'<linearGradient id="comet" gradientUnits="userSpaceOnUse" x1="0" x2="110"><stop offset="0" stop-color="{sea}"/><stop offset="1" stop-color="{sea}" stop-opacity="0"/></linearGradient></defs>',
            '<g clip-path="url(#frame)">']  # no frame: the sky blends into the page
@@ -190,12 +201,7 @@ def universe(theme, layout):
                f'<path d="M6-5L84-9M9 0H110M6 5L72 10" stroke="url(#comet)" stroke-width="2.500" stroke-linecap="round" fill="none"/><circle r="6.500" fill="{t["bg"]}" stroke="{sea}" stroke-width="2.500"/></g></g>')
     out += tracks
 
-    # the star, with drawn rays of uneven length
-    out += [f'<circle class="glow" style="animation-delay:{d}s" cx="{sx}" cy="{sy}" r="{sr + 4}" fill="none" stroke="{sea}" stroke-width="2" opacity="0"/>' for d in (0, 2)]
-    rays = "".join(f'<path class="ray" style="animation-delay:-{i * .31 % 1.8:.2f}s" transform="rotate({i * 22.5})" d="M0-{sr + 6}V-{sr + (17 if i % 2 else 11)}" stroke-dasharray="30"/>' for i in range(16))
-    out.append(f'<g transform="translate({sx} {sy})"><g stroke="{sea}" stroke-width="3" stroke-linecap="round">{spin(rays, 80)}</g><circle r="{sr}" fill="{sea}"/>'
-               f'<path d="M{-sr * .66:.1f}-{sr * .36:.1f}A{sr * .75:.1f} {sr * .75:.1f} 0 0 1-{sr * .2:.1f}-{sr * .72:.1f}" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".7"/>'
-               + text(0, 4.5, 12 if wide else 10.3, "#ffffff", NAME, "Display", "middle") + "</g>")
+    out.append(f'<g transform="translate({sx} {sy})">{star(sr, 10.5)}</g>')
 
     # the ringed planet that holds the hobbies
     green = colors["green"]
@@ -204,8 +210,8 @@ def universe(theme, layout):
     light = math.degrees(math.atan2(gy - sy, gx - sx))
     out.append(f'<g transform="translate({gx} {gy})"><g transform="rotate(-14)">{ring(1)}</g><circle r="{gr}" fill="{t["bg"]}"/><circle r="{gr}" fill="{green}" opacity=".18"/>'
                f'<g transform="rotate({light:.0f})">{crescent(gr, green)}</g><circle r="{gr}" fill="none" stroke="{green}" stroke-width="3"/>'
-               f'<g transform="translate(0 {-gr * .52:.1f})"><path transform="translate(-8 -8) scale(.667)" d="{ICONS["_lines"]["heart"]}" fill="{green}"/></g>'
-               f'<g transform="rotate(-14)">{ring(0)}</g>' + text(0, 4, 13 if wide else 11.5, t["ink"], "Hobbies", "Display", "middle", t["bg"], 4) + "</g>")
+               f'<g transform="translate(0 {-gr * .64:.1f})"><path transform="translate(-8 -8) scale(.667)" d="{ICONS["_lines"]["heart"]}" fill="{green}"/></g>'
+               f'<g transform="rotate(-14)">{ring(0)}</g>' + text(0, -3, 12 if wide else 11.5, t["ink"], "Hobbies", "Display", "middle") + "</g>")
     out += movers
     return "\n".join(out + ["</g></svg>\n"])
 

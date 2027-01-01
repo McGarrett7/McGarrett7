@@ -23,7 +23,6 @@ def fonts(*names):
         for name in names)
 
 
-def text(x, y, size, fill, value, font="Label", anchor="start", halo=None, width=5, extra=""):
-    outline = f' stroke="{halo}" stroke-width="{width}" stroke-linejoin="round" paint-order="stroke"' if halo else ""
+def text(x, y, size, fill, value, font="Label", anchor="start", extra=""):
     return (f'<text x="{x}" y="{y}" font-family="{font},\'Segoe UI\',Helvetica,Arial,sans-serif" font-size="{size}" '
-            f'fill="{fill}" text-anchor="{anchor}"{outline}{extra}>{escape(str(value))}</text>')
+            f'fill="{fill}" text-anchor="{anchor}"{extra}>{escape(str(value))}</text>')

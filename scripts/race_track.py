@@ -1,7 +1,7 @@
-"""Draw the Data stack as an animated race circuit (light and dark) into assets/. Run: python scripts/race_track.py
+"""Draw the Tech stack as an animated race circuit (light and dark) into assets/. Run: python scripts/race_track.py
 
-Every technology is one numbered turn; PIT holds the garage crew. Names must exist in scripts/icons.json.
-The circuit has room for 26 turns (27 on phones) and 5 garages; more needs extra "slots" or "garages" in TRACKS.
+Each sector holds one kind of technology and every technology is one turn; PIT holds the tools. Names must exist in scripts/icons.json.
+The "slots" in TRACKS are grouped by sector, in the same order as SECTORS. Adding a name needs one more place in "slots" (or "garages").
 """
 import math
 
@@ -9,11 +9,11 @@ from art_kit import ASSETS, ICONS, THEMES, escape, fonts, text
 
 SECTORS = [
     ("Big data", "#e10600", ["NiFi", "Hadoop", "Spark", "Airflow", "Kafka", "Pentaho"]),
+    ("Languages", "#f5c400", ["Python", "SQL", "R", "Java", "C++"]),
     ("Databases, storage", "#1e9bff", ["MySQL", "PostgreSQL", "SQL Server", "Oracle", "MongoDB", "MinIO", "Ceph"]),
-    ("Programming, analysis, ML", "#f5c400", ["Python", "SQL", "R", "Java", "C++", "pandas", "NumPy", "SciPy", "Jupyter",
-                                              "Tableau", "scikit-learn", "PyTorch", "PyG"]),
+    ("Libraries", "#9b5cf6", ["pandas", "NumPy", "SciPy", "scikit-learn", "PyTorch", "PyG"]),
 ]
-PIT = ("Pit crew: systems, tools", "#14b87a", ["Linux", "Ubuntu", "Docker", "Git", "Grafana"])
+PIT = ("Tools", "#14b87a", ["Jupyter", "Git", "Tableau", "Linux", "Grafana", "Docker", "Ubuntu"])
 CARS = [("#e10600", "#ffffff"), ("#14a6f7", "#0b1f33"), ("#ff8000", "#1b1b1b"),
         ("#00b894", "#e8fff8"), ("#f3f4f6", "#e10600"), ("#8b5cf6", "#ffd43b")]
 
@@ -22,17 +22,18 @@ TRACKS = {
     "wide": dict(
         size=(900, 600), width=30, line=338,
         corners=[(46, 464, 54), (852, 464, 54), (852, 350, 54), (116, 350, 54), (116, 236, 54), (852, 236, 54), (852, 122, 54), (140, 122, 50), (46, 214, 60)],
-        slots=[(378 + 82 * i, 403) for i in range(6)] + [(x, 403) for x in (294, 207, 122)] +
-              [(188 + 79 * i, 289) for i in range(9)] + [(780 - 84 * i, 175) for i in range(8)],
-        pit=dict(road=(160, 466, 509, 766), garages=[(300, 551), (405, 551), (510, 551), (615, 551), (720, 551)]), keys=(26, 82)),
+        slots=[(456 + 67 * i, 403) for i in range(6)] + [(362 - 61 * i, 403) for i in range(5)] +
+              [(196 + 103 * i, 289) for i in range(7)] + [(772 - 112 * i, 175) for i in range(6)],
+        pit=dict(road=(160, 466, 509, 766), garages=[(285 + 76 * i, 551) for i in range(7)], half=27), keys=(26, 69)),
     "tall": dict(
         size=(400, 1560), width=29, line=560,
         corners=[(34, 1248, 40), (34, 150, 40), (366, 150, 58), (366, 272, 58), (104, 272, 58), (104, 394, 58),
                  (366, 394, 58), (366, 516, 58), (104, 516, 58), (104, 638, 58), (366, 638, 58), (366, 760, 58),
                  (104, 760, 58), (104, 882, 58), (366, 882, 58), (366, 1004, 58), (104, 1004, 58), (104, 1126, 58),
                  (366, 1126, 58), (366, 1248, 58)],
-        slots=[(x, 204 + 122 * row) for row in range(9) for x in ((106, 196, 286) if row % 2 == 0 else (342, 256, 172))],
-        pit=dict(road=(346, 1252, 1298, 54), garages=[(340, 1356), (270, 1356), (200, 1356), (130, 1356), (60, 1356)]), keys=(28, 1440)),
+        slots=[(x, 204 + 122 * row) for row, count in enumerate((3, 3, 3, 2, 3, 3, 1, 3, 3))
+               for x in ((106, 196, 286) if row % 2 == 0 else (342, 256, 172))[:count]],
+        pit=dict(road=(346, 1252, 1298, 54), garages=[(356 - 52 * i, 1356) for i in range(7)], half=22), keys=(28, 1440)),
 }
 CYCLE = 31.0          # seconds for lights, race and return to the grid
 LIGHTS_OUT = 5.2
@@ -240,12 +241,13 @@ def pit_lane(t, theme, plan, road):
     top = y1 + road * .31 + 5
     for (x, y), name, stop in zip(garages, items, stops):
         icon = ICONS[name]
-        box = f'd="M-27 {top - y:.1f}H27V20H-27Z"'
+        half = plan["pit"]["half"]
+        box = f'd="M-{half} {top - y:.1f}H{half}V20H-{half}Z"'
         glow = f'<animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;{stop / lap:.4f};{(stop + wait) / lap:.4f}" dur="{lap:.2f}s" repeatCount="indefinite"/>'
-        out.append(f'<g transform="translate({x} {y})"><path {box} fill="{t["tile"]}" stroke="{t["line"]}" stroke-width="1.500"/>'
+        out.append(f'<g transform="translate({x} {y})"><path {box} fill="{t["tile"]}" stroke="{color}" stroke-width="1.800"/>'
                    f'<path {box} fill="{color}" fill-opacity=".25" stroke="{color}" stroke-width="3" opacity="0">{glow}</path>'
                    f'<path transform="translate(-12.500 -21) scale(1.042)" {paint(icon, theme)} d="{icon["path"]}"/>'
-                   + text(0, 37, 14, t["ink"], name, "LabelBold", "middle") + "</g>")
+                   + text(0, 37, 14 if half > 24 else 13, t["ink"], name, "LabelBold", "middle") + "</g>")
     fade = f'<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.02;{clock / lap - .02:.3f};{clock / lap:.3f};1" dur="{lap:.2f}s" repeatCount="indefinite"/>'
     out.append(f'<g opacity="0">{fade}<animateMotion path="{path}" dur="{lap:.2f}s" repeatCount="indefinite" rotate="auto" calcMode="linear" '
                f'keyTimes="{";".join(f"{a / lap:.4f}" for a, _ in keys)}" keyPoints="{";".join(f"{b:.4f}" for _, b in keys)}"/><g transform="scale(.8)">{car("#ffd43b", "#111111", False)}</g></g>')
@@ -256,6 +258,7 @@ def draw(t, theme, layout):
     plan = TRACKS[layout]
     width, height = plan["size"]
     wide = layout == "wide"
+    top = 36 if wide else 64  # empty space above the start lights is cut off
     road = plan["width"]
     circuit = Circuit(plan["corners"])
     first = circuit.parts[0]
@@ -289,11 +292,11 @@ def draw(t, theme, layout):
         borders.append((marks[index - 1] + marks[index]) / 2)
     borders.append(line + circuit.length)
 
-    css = (fonts("Race", "Label", "LabelBold") + "@keyframes trail{0%,100%{opacity:.25}50%{opacity:.6}}.trail{animation:trail .22s linear infinite}"
+    css = (fonts("Label", "LabelBold") + "@keyframes trail{0%,100%{opacity:.25}50%{opacity:.6}}.trail{animation:trail .22s linear infinite}"
            "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
     label = "Race circuit. " + ". ".join(f"Sector {i + 1}, {title}: {', '.join(items)}" for i, (title, _, items) in enumerate(SECTORS)) + f". {PIT[0]}: {', '.join(PIT[2])}"
     squares = f'<rect width="5" height="5" fill="#fff"/><rect x="5" width="5" height="5" fill="#111"/><rect y="5" width="5" height="5" fill="#111"/><rect x="5" y="5" width="5" height="5" fill="#fff"/>'
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 {width} {height - 14}" role="img" aria-label="{escape(label)}">',
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {top} {width} {height - top}" role="img" aria-label="{escape(label)}">',
            f"<style>{css}</style><defs>",
            f'<pattern id="check" width="10" height="10" patternUnits="userSpaceOnUse">{squares}</pattern>',
            '<linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="-20" y1="0" x2="-62" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>',
@@ -327,7 +330,7 @@ def draw(t, theme, layout):
     angle = math.degrees(math.atan2(u[1], u[0]))
     out.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.1f})"><svg x="-5" y="{-road / 2}" width="10" height="{road}" viewBox="0 0 10 {road}"><rect width="10" height="{road}" fill="url(#check)"/></svg></g>')
 
-    # race timing shared by cars, boards and the lap counter
+    # race timing shared by cars and boards
     clock, distance = race_pace(circuit, grid[0], FINISH - LIGHTS_OUT - .5)
 
     def travelled(second, car_index=0):
@@ -337,19 +340,17 @@ def draw(t, theme, layout):
         return LIGHTS_OUT + lookup(distance, clock, target)
 
     # turn boards
-    for number, ((x, y), (name, color), mark) in enumerate(zip(plan["slots"], names, marks), 1):
+    for (x, y), (name, color), mark in zip(plan["slots"], names, marks):
         icon = ICONS[name]
         passes = [moment(mark - grid[0] + lap * circuit.length) for lap in range(LAPS)]
         flash = [(0, 0)]
         for second in passes:
             flash += [(second - .1, 1), (min(second + .75, CYCLE - .05), 0)]
         out.append(
-            f'<g transform="translate({x} {y})"><rect x="-21" y="-27" width="42" height="42" rx="10" fill="{t["tile"]}" stroke="{t["line"]}" stroke-width="1.5"/>'
+            f'<g transform="translate({x} {y})"><rect x="-21" y="-27" width="42" height="42" rx="10" fill="{t["tile"]}" stroke="{color}" stroke-width="1.8"/>'
             f'<rect x="-21" y="-27" width="42" height="42" rx="10" fill="{color}" fill-opacity=".28" stroke="{color}" stroke-width="3" opacity="0">{steps(flash, "opacity")}</rect>'
             f'<path transform="translate(-12.500 -18.500) scale(1.042)" {paint(icon, theme)} d="{icon["path"]}"/>'
-            f'<circle cx="-20" cy="-26" r="9.500" fill="{color}" stroke="{t["bg"]}" stroke-width="2"/>'
-            + text(-20, -22, 11.5, "#111111" if color == "#f5c400" else "#ffffff", str(number), "LabelBold", "middle")
-            + text(0, 32, 14, t["ink"], name, "LabelBold", "middle", t["bg"], 4) + "</g>")
+            + text(0, 32, 14, t["ink"], name, "LabelBold", "middle") + "</g>")
 
     # cars
     samples = [0.0] + [LIGHTS_OUT + i * .14 for i in range(int((FINISH - LIGHTS_OUT) / .14) + 1)] + [CYCLE]
@@ -365,26 +366,17 @@ def draw(t, theme, layout):
                    f'keyTimes="{";".join(f"{s / CYCLE:.4f}" for s in samples)}" keyPoints="{";".join(f"{v:.5f}" for v in spots)}">'
                    f'<mpath href="#lane{lane}"/></animateMotion><g transform="scale({1 if wide else .86})">{car(*CARS[i])}</g></g>')
 
-    # header: title, start lights, lap counter
-    out.append(text(24, 52 if wide else 48, 32 if wide else 29, t["sea"], "GRAND PRIX", "Race"))
-    lx, ly = (430, 19) if wide else (22, 74)
-    out.append(f'<rect x="{lx}" y="{ly}" width="172" height="{40 if wide else 34}" rx="8" fill="#14171b" stroke="#444c56"/>')
+    # header: start lights
+    lx, ly = (704, 44) if wide else (114, 74)
+    out.append(f'<rect x="{lx}" y="{ly}" width="172" height="{38 if wide else 34}" rx="8" fill="#14171b" stroke="#444c56"/>')
     for i in range(5):
         on = .9 + i * .8
-        out.append(f'<circle cx="{lx + 22 + i * 32}" cy="{ly + (20 if wide else 17)}" r="{11 if wide else 10}" fill="#2b3036" stroke="#05070a" stroke-width="2">'
+        out.append(f'<circle cx="{lx + 22 + i * 32}" cy="{ly + (19 if wide else 17)}" r="{11 if wide else 10}" fill="#2b3036" stroke="#05070a" stroke-width="2">'
                    f'{steps([(0, "#2b3036"), (on, "#ff1e12"), (LIGHTS_OUT, "#2b3036")], "fill")}</circle>')
-    lap_two = moment(circuit.length + line - grid[0])
-    board = [("ON THE GRID", 0, LIGHTS_OUT), ("LIGHTS OUT!", LIGHTS_OUT, LIGHTS_OUT + 1.6), ("LAP 1/2", LIGHTS_OUT + 1.6, lap_two),
-             ("LAP 2/2", lap_two, FINISH - 1.2), ("FINISH", FINISH - 1.2, CYCLE)]
-    bx = width - 24 if wide else 376
-    by = ly + (29 if wide else 23)
-    for words, start, end in board:
-        pairs = [(0, 1 if start == 0 else 0)] + ([(start, 1)] if start else []) + ([(end, 0)] if end < CYCLE else [])
-        out.append(text(bx, by + 2, 26 if wide else 21, t["ink"], words, "Race", "end", extra=' opacity="0"').replace(">", ">" + steps(pairs, "opacity"), 1))
 
     # colour key
     kx, ky = plan["keys"]
-    places = [(kx + dx, ky) for dx in (0, 128, 334, 594)] if wide else [(kx, ky + 27 * i) for i in range(4)]
+    places = [(kx + dx, ky) for dx in (0, 126, 262, 468, 594)] if wide else [(kx, ky + 27 * i) for i in range(5)]
     for (x, y), (title, color, _) in zip(places, SECTORS + [PIT]):
         out.append(f'<rect x="{x}" y="{y - 11}" width="26" height="13" rx="3" fill="{color}"/>'
                    + text(x + 33, y, 16, t["ink"], title, "Label"))

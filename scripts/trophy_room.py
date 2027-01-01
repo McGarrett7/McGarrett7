@@ -1,4 +1,4 @@
-"""Draw the profile trophies as a trophy room in flat line art, with football, volleyball, tennis and badminton. Used by profile_cards.py; standard library only.
+"""Draw the profile trophies as a trophy room in flat line art, with football, volleyball, tennis, badminton and pickleball. Used by profile_cards.py; standard library only.
 
 Results, grades and their goals come from podium.py, so both designs always show the same numbers.
 """
@@ -10,9 +10,9 @@ from podium import GRADES, ICON, results
 COLORS = {"light": dict(gold="#b27a00", silver="#6b7885", bronze="#b0622b", red="#c0392f"), "dark": dict(gold="#e8b93c", silver="#aab6c2", bronze="#d58a55", red="#e0675d")}
 LAYOUTS = {
     "wide": dict(width=900, crop=18, cabinet=(206, 694, 28), first=(146, 158, (.86, .76, .76)), others=(136, 5, 95, .45),
-                 shirt=(72, 142, .82), board=(796, 128, .84), rack=(104, None), pennant=(160, 76, .6), rackets=(796, None, 1)),
+                 shirt=(72, 142, .82), board=(796, 104, .74), rack=(104, None), pennant=(160, 76, .6), rackets=(796, None, 1), pickleball=(834, 222, -82, .84, (4, -28))),
     "tall": dict(width=400, crop=46, cabinet=(14, 386, 346), first=(172, 118, (.86, .74, .78)), others=(160, 3, 118, .56),
-                 shirt=(74, 136, .82), board=(326, 136, .74), rack=(112, 300), pennant=(200, 66, .66), rackets=(306, 330, .74)),
+                 shirt=(74, 136, .82), board=(326, 136, .74), rack=(112, 300), pennant=(200, 66, .66), rackets=(306, 330, .74), pickleball=(212, 328, 8, .8, (20, -122))),
 }
 
 
@@ -141,6 +141,17 @@ def rackets(x, y, scale, t, colors):
             f'<g transform="translate(-3 -136) rotate(8) scale(.7)" stroke="{t["ink"]}" stroke-width="2.600"><g class="hop">{shuttlecock(t["ink"], t["bg"])}</g></g></g>')
 
 
+def pickleball(x, y, turn, scale, ball_at, t, colors):
+    """Pickleball paddle with its grip at (x, y), and a bouncing ball with holes at ball_at, measured from the grip."""
+    red, gold = colors["red"], colors["gold"]
+    holes = "".join(f'<circle cx="{a}" cy="{b}" r="1.500" fill="{gold}" stroke="none"/>' for a, b in ((0, 0), (-5.5, -2), (5.5, 2), (-2, 5.5), (2, -5.5)))
+    return (f'<g transform="translate({x} {y}) scale({scale})" fill="none" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate({turn})" stroke="{red}">'
+            f'<path d="M-5-32C-7-40-25-42-25-56V-88Q-25-102-11-102H11Q25-102 25-88V-56C25-42 7-40 5-32Z" fill="{mix(t["bg"], red, .16)}"/>'
+            f'<path d="M-19-58V-86Q-19-96-9-96H9Q19-96 19-86V-58" stroke-width="1.400" stroke-opacity=".6"/>'
+            f'<path d="M-5-32H5V0H-5Z" fill="{mix(t["bg"], red, .3)}"/><path d="M-5-22L5-26M-5-13L5-17M-5-4L5-8" stroke-width="1.400"/></g>'
+            f'<g transform="translate({ball_at[0]} {ball_at[1]})"><g class="hop" stroke="{gold}"><circle r="10.500" fill="{mix(t["bg"], gold, .2)}"/>{holes}</g></g></g>')
+
+
 def rack(x, y, floor, t, colors):
     """Football, volleyball and tennis ball on a stand (or wall shelf), a plain supporter's scarf over the edge."""
     line = 'fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'
@@ -186,6 +197,7 @@ def trophy_room(theme, layout, user):
     out.append(rack(*plan["rack"], floor, t, metal))
     x, y, scale = plan["rackets"]
     out.append(rackets(x, y or floor - 2, scale, t, metal))
+    out.append(pickleball(*plan["pickleball"], t, metal))
     places = [(middle + (0, -step, step)[i], shelves[0], scales[i], ("cup", "lidded", "football")[i], metal[("gold", "silver", "bronze")[i]], item) for i, item in enumerate(best)]
     for i, item in enumerate(others):
         row, column = divmod(i, columns)

@@ -27,14 +27,14 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/overview-tall-dark.svg">
     <source media="(max-width: 600px)" srcset="assets/overview-tall-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/overview-wide-dark.svg">
-    <img src="assets/overview-wide-light.svg" width="100%" alt="A universe with SONTUNG as its star. Areas of interest are planets: data engineering, machine learning, graph learning, knowledge graphs, statistics. Hobbies are moons of a ringed planet: tennis, football, volleyball, music, photography, films, travelling.">
+    <img src="assets/overview-wide-light.svg" width="100%" alt="A universe with Data Science as its sun. Areas of interest are planets: data engineering, machine learning, graph learning, knowledge graphs, statistics. Hobbies are moons of a ringed planet: tennis, football, volleyball, music, photography, films, travelling.">
   </picture>
 </p>
 
 <h3>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/heading-stack-dark.svg">
-    <img src="assets/heading-stack-light.svg" width="100%" height="56" alt="Data stack">
+    <img src="assets/heading-stack-light.svg" width="100%" height="56" alt="Tech stack">
   </picture>
 </h3>
 
@@ -43,7 +43,7 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stack-tall-dark.svg">
     <source media="(max-width: 600px)" srcset="assets/stack-tall-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/stack-wide-dark.svg">
-    <img src="assets/stack-wide-light.svg" width="100%" alt="Race circuit with one technology at each turn. Big data: Apache NiFi, Apache Hadoop, Apache Spark, Apache Airflow, Apache Kafka, Pentaho. Databases and storage: MySQL, PostgreSQL, SQL Server, Oracle, MongoDB, MinIO, Ceph. Programming, analysis and machine learning: Python, SQL, R, Java, C++, pandas, NumPy, SciPy, Jupyter, Tableau, scikit-learn, PyTorch, PyTorch Geometric. Systems and tools: Linux, Ubuntu and Ubuntu Server, Docker, Git, Grafana.">
+    <img src="assets/stack-wide-light.svg" width="100%" alt="Race circuit with one kind of technology in each sector. Big data: Apache NiFi, Apache Hadoop, Apache Spark, Apache Airflow, Apache Kafka, Pentaho. Languages: Python, SQL, R, Java, C++. Databases and storage: MySQL, PostgreSQL, SQL Server, Oracle, MongoDB, MinIO, Ceph. Libraries: pandas, NumPy, SciPy, scikit-learn, PyTorch, PyTorch Geometric. Tools: Jupyter, Git, Tableau, Linux, Grafana, Docker, Ubuntu and Ubuntu Server.">
   </picture>
 </p>
 
