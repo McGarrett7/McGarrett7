@@ -9,7 +9,7 @@ from art_kit import ASSETS, THEMES, text
 
 COUNTER = "https://komarev.com/ghpvc/?username={login}&style=flat"
 PUBLISHED = "https://raw.githubusercontent.com/{login}/{login}/output/header-light.svg"
-LEFT, TOP = 3, 124  # place inside the banner
+LEFT, TOP, SCALE = 3, 124, .72  # place and size inside the banner
 
 
 def get(url):
@@ -47,7 +47,7 @@ def counter(views, t):
     return (f'<style>@keyframes lid{{0%,90%,100%{{transform:scaleY(1)}}95%{{transform:scaleY(.08)}}}}.lid{{transform-origin:23px 15px;animation:lid 5s ease-in-out infinite}}'
             f'@keyframes look{{0%,35%,100%{{transform:none}}45%,60%{{transform:translateX(-3.500px)}}70%,85%{{transform:translateX(3.500px)}}}}.look{{animation:look 7s ease-in-out infinite}}'
             f'@keyframes digit{{0%{{transform:translateY(7px);opacity:0}}100%{{transform:none;opacity:1}}}}.digit{{animation:digit .5s ease-out both}}</style>'
-            f'<g data-views="{views}" transform="translate({LEFT} {TOP})"><rect x=".5" y="-2.500" width="{x + 7}" height="35" rx="17.500" fill="{t["bg"]}" stroke="{t["line"]}" stroke-width="1.500"/>'
+            f'<g data-views="{views}" transform="translate({LEFT} {TOP}) scale({SCALE})"><rect x=".5" y="-2.500" width="{x + 7}" height="35" rx="17.500" fill="{t["bg"]}" stroke="{t["line"]}" stroke-width="1.500"/>'
             + eye + text(42, 20, 14.5, t["muted"], "Profile views", "LabelBold") + "".join(tiles) + "</g>")
 
 
