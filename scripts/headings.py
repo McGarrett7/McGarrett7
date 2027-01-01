@@ -1,7 +1,7 @@
 """Draw the animated section headings into assets/. Run: python scripts/headings.py"""
 from art_kit import ASSETS, THEMES, fonts, text
 
-HEADINGS = {"overview": "Overview", "stack": "Tech stack", "numbers": "GitHub in numbers", "trophies": "Profile trophies"}
+HEADINGS = {"overview": "Overview", "stack": "Tech stack", "numbers": "GitHub in numbers", "trophies": "GitHub profile trophies"}
 
 
 def heading(title, t):

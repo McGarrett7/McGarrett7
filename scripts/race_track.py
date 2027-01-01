@@ -10,7 +10,7 @@ from art_kit import ASSETS, ICONS, THEMES, escape, fonts, text
 SECTORS = [
     ("Big data", "#e10600", ["NiFi", "Hadoop", "Spark", "Airflow", "Kafka", "Pentaho"]),
     ("Languages", "#f5c400", ["Python", "SQL", "R", "Java", "C++"]),
-    ("Databases, storage", "#1e9bff", ["MySQL", "PostgreSQL", "SQL Server", "Oracle", "MongoDB", "MinIO", "Ceph"]),
+    ("Databases, storage", "#1e9bff", ["MySQL", "PostgreSQL", "Oracle", "MongoDB", "MinIO", "Ceph"]),
     ("Libraries", "#9b5cf6", ["pandas", "NumPy", "SciPy", "scikit-learn", "PyTorch", "PyG"]),
 ]
 PIT = ("Tools", "#14b87a", ["Jupyter", "Git", "Tableau", "Linux", "Grafana", "Docker", "Ubuntu"])
@@ -23,7 +23,7 @@ TRACKS = {
         size=(900, 600), width=30, line=338,
         corners=[(46, 464, 54), (852, 464, 54), (852, 350, 54), (116, 350, 54), (116, 236, 54), (852, 236, 54), (852, 122, 54), (140, 122, 50), (46, 214, 60)],
         slots=[(456 + 67 * i, 403) for i in range(6)] + [(362 - 61 * i, 403) for i in range(5)] +
-              [(196 + 103 * i, 289) for i in range(7)] + [(772 - 112 * i, 175) for i in range(6)],
+              [(200 + 121 * i, 289) for i in range(6)] + [(772 - 112 * i, 175) for i in range(6)],
         pit=dict(road=(160, 466, 509, 766), garages=[(285 + 76 * i, 551) for i in range(7)], half=27), keys=(26, 69)),
     "tall": dict(
         size=(400, 1560), width=29, line=560,
@@ -31,8 +31,8 @@ TRACKS = {
                  (366, 394, 58), (366, 516, 58), (104, 516, 58), (104, 638, 58), (366, 638, 58), (366, 760, 58),
                  (104, 760, 58), (104, 882, 58), (366, 882, 58), (366, 1004, 58), (104, 1004, 58), (104, 1126, 58),
                  (366, 1126, 58), (366, 1248, 58)],
-        slots=[(x, 204 + 122 * row) for row, count in enumerate((3, 3, 3, 2, 3, 3, 1, 3, 3))
-               for x in ((106, 196, 286) if row % 2 == 0 else (342, 256, 172))[:count]],
+        slots=[(x, 204 + 122 * row) for row, count in enumerate((3, 3, 3, 2, 2, 2, 2, 3, 3))
+               for x in {(0, 3): (106, 196, 286), (1, 3): (342, 256, 172), (0, 2): (138, 258), (1, 2): (310, 196)}[row % 2, count]],
         pit=dict(road=(346, 1252, 1298, 54), garages=[(356 - 52 * i, 1356) for i in range(7)], half=22), keys=(28, 1440)),
 }
 CYCLE = 31.0          # seconds for lights, race and return to the grid

@@ -43,7 +43,7 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stack-tall-dark.svg">
     <source media="(max-width: 600px)" srcset="assets/stack-tall-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/stack-wide-dark.svg">
-    <img src="assets/stack-wide-light.svg" width="100%" alt="Race circuit with one kind of technology in each sector. Big data: Apache NiFi, Apache Hadoop, Apache Spark, Apache Airflow, Apache Kafka, Pentaho. Languages: Python, SQL, R, Java, C++. Databases and storage: MySQL, PostgreSQL, SQL Server, Oracle, MongoDB, MinIO, Ceph. Libraries: pandas, NumPy, SciPy, scikit-learn, PyTorch, PyTorch Geometric. Tools: Jupyter, Git, Tableau, Linux, Grafana, Docker, Ubuntu and Ubuntu Server.">
+    <img src="assets/stack-wide-light.svg" width="100%" alt="Race circuit with one kind of technology in each sector. Big data: Apache NiFi, Apache Hadoop, Apache Spark, Apache Airflow, Apache Kafka, Pentaho. Languages: Python, SQL, R, Java, C++. Databases and storage: MySQL, PostgreSQL, Oracle, MongoDB, MinIO, Ceph. Libraries: pandas, NumPy, SciPy, scikit-learn, PyTorch, PyTorch Geometric. Tools: Jupyter, Git, Tableau, Linux, Grafana, Docker, Ubuntu and Ubuntu Server.">
   </picture>
 </p>
 
@@ -82,7 +82,7 @@
 <h3>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/heading-trophies-dark.svg">
-    <img src="assets/heading-trophies-light.svg" width="100%" height="56" alt="Profile trophies">
+    <img src="assets/heading-trophies-light.svg" width="100%" height="56" alt="GitHub profile trophies">
   </picture>
 </h3>
 
