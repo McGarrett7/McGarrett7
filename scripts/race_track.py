@@ -293,14 +293,12 @@ def draw(t, theme, layout):
            "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
     label = "Race circuit. " + ". ".join(f"Sector {i + 1}, {title}: {', '.join(items)}" for i, (title, _, items) in enumerate(SECTORS)) + f". {PIT[0]}: {', '.join(PIT[2])}"
     squares = f'<rect width="5" height="5" fill="#fff"/><rect x="5" width="5" height="5" fill="#111"/><rect y="5" width="5" height="5" fill="#111"/><rect x="5" y="5" width="5" height="5" fill="#fff"/>'
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(label)}">',
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 {width} {height - 14}" role="img" aria-label="{escape(label)}">',
            f"<style>{css}</style><defs>",
            f'<pattern id="check" width="10" height="10" patternUnits="userSpaceOnUse">{squares}</pattern>',
            '<linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="-20" y1="0" x2="-62" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>',
-           f'<clipPath id="frame"><rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/></clipPath>',
            f'<path id="lane0" d="{circuit.path(-road * .235, LAPS + 2)}"/><path id="lane1" d="{circuit.path(road * .235, LAPS + 2)}"/></defs>',
-           f'<rect x=".75" y=".75" width="{width - 1.5}" height="{height - 1.5}" rx="12" fill="{t["bg"]}" stroke="{t["line"]}" stroke-width="1.5"/>',
-           f'<g clip-path="url(#frame)"><rect width="{width}" height="10" fill="url(#check)"/></g>']
+           ]
 
     out += pit_lane(t, theme, plan, road)
 
@@ -368,10 +366,8 @@ def draw(t, theme, layout):
                    f'<mpath href="#lane{lane}"/></animateMotion><g transform="scale({1 if wide else .86})">{car(*CARS[i])}</g></g>')
 
     # header: title, start lights, lap counter
-    out.append(text(24, 52 if wide else 48, 32 if wide else 29, t["sea"], "SONTUNG GRAND PRIX", "Race"))
-    if not wide:  # the wide circuit has its colour key here
-        out.append(text(26, 68, 15, t["muted"], f"{len(names) + len(PIT[2])} technologies, {len(SECTORS)} sectors, {LAPS} laps"))
-    lx, ly = (430, 19) if wide else (22, 82)
+    out.append(text(24, 52 if wide else 48, 32 if wide else 29, t["sea"], "GRAND PRIX", "Race"))
+    lx, ly = (430, 19) if wide else (22, 74)
     out.append(f'<rect x="{lx}" y="{ly}" width="172" height="{40 if wide else 34}" rx="8" fill="#14171b" stroke="#444c56"/>')
     for i in range(5):
         on = .9 + i * .8

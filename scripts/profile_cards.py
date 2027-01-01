@@ -1,4 +1,4 @@
-"""Draw the profile statistics cards and the profile trophies as SVG (light and dark).
+"""Draw the banner with the profile views, the statistics cards and the profile trophies as SVG (light and dark).
 
 Runs in GitHub Actions with GITHUB_TOKEN. Standard library only.
 Usage: python scripts/profile_cards.py <output_dir> [saved_response.json]
@@ -13,6 +13,7 @@ from pathlib import Path
 from art_kit import fonts
 from podium import podium
 from trophy_room import trophy_room
+from views import banner, read_views
 
 QUERY = """
 query($login: String!) {
@@ -88,9 +89,9 @@ def language_shares(repositories):
 
 def card(theme, label, parts):
     return "\n".join([
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="210" viewBox="0 0 400 210" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="360" height="130" viewBox="0 0 360 130" '
         f'role="img" aria-label="{escape(label)}">',
-        f'<rect x=".5" y=".5" width="399" height="209" rx="12" fill="{theme["bg"]}" stroke="{theme["line"]}"/>',
+        f'<rect x=".5" y=".5" width="359" height="129" rx="12" fill="{theme["bg"]}" stroke="{theme["line"]}"/>',
         STYLE.replace("<style>", "<style>" + FONTS),
         *parts,
         "</svg>\n",
@@ -109,42 +110,43 @@ def activity_card(theme, user):
     peak = max(weeks + [1])
     total = calendar["totalContributions"]
     parts = [
-        text(24, 52, 34, theme["accent"], f"{total:,}", "Display"),
-        text(24, 75, 15, theme["muted"], "contributions in the last year"),
+        text(20, 36, 24, theme["accent"], f"{total:,}", "Display"),
+        text(340, 35, 13.5, theme["muted"], "contributions in the last year", anchor="end"),
     ]
-    step = 352 / max(len(weeks), 1)
+    step = 320 / max(len(weeks), 1)
     for index, count in enumerate(weeks):
-        height = max(2, 36 * count / peak)
+        height = max(2, 32 * count / peak)
         fill = theme["accent"] if count else theme["line"]
-        parts.append(f'<rect class="bar" style="animation-delay:{index * .05:.2f}s" x="{24 + index * step:.1f}" y="{134 - height:.1f}" width="{step - 2:.1f}" '
+        parts.append(f'<rect class="bar" style="animation-delay:{index * .05:.2f}s" x="{20 + index * step:.1f}" y="{87 - height:.1f}" width="{step - 2:.1f}" '
                      f'height="{height:.1f}" rx="1" fill="{fill}"/>')
     figures = [
         (collection["totalCommitContributions"], "commits"),
         (user["pullRequests"]["totalCount"], "pull requests"),
         (user["all"]["totalCount"], "repositories"),
     ]
-    for (value, name), x in zip(figures, (24, 158, 276)):
-        parts += [text(x, 170, 18, theme["ink"], f"{value:,}", "Display"), text(x, 190, 14, theme["muted"], name)]
+    for (value, name), x, anchor in zip(figures, (20, 180, 340), ("start", "middle", "end")):
+        parts.append(f'<text x="{x}" y="114" font-family="Label,\'Segoe UI\',Helvetica,Arial,sans-serif" font-size="13.500" fill="{theme["muted"]}" text-anchor="{anchor}">'
+                     f'<tspan font-family="LabelBold,\'Segoe UI\',Helvetica,Arial,sans-serif" font-size="16" fill="{theme["ink"]}">{value:,}</tspan> {name}</text>')
     return card(theme, f"{total} contributions in the last year", parts)
 
 
 def language_card(theme, shares):
     parts = [
-        text(24, 42, 20, theme["accent"], "Languages", "Display"),
-        text(24, 64, 15, theme["muted"], "average share per repository"),
-        '<clipPath id="bar"><rect x="24" y="82" width="352" height="12" rx="6"/></clipPath><g clip-path="url(#bar)">',
+        text(20, 33, 16, theme["accent"], "Languages", "Display"),
+        text(340, 33, 13, theme["muted"], "average share per repository", anchor="end"),
+        '<clipPath id="bar"><rect x="20" y="46" width="320" height="9" rx="4.500"/></clipPath><g clip-path="url(#bar)">',
     ]
-    x = 24.0
+    x = 20.0
     for _, share, color in shares:
-        parts.append(f'<rect x="{x:.2f}" y="82" width="{share * 352 + 0.3:.2f}" height="12" fill="{color}"/>')
-        x += share * 352
-    parts.append('<path class="sheen" d="M0 82H46L34 94H-12Z" fill="#fff" opacity=".45"/></g>')
+        parts.append(f'<rect x="{x:.2f}" y="46" width="{share * 320 + 0.3:.2f}" height="9" fill="{color}"/>')
+        x += share * 320
+    parts.append('<path class="sheen" d="M0 46H40L31 55H-9Z" fill="#fff" opacity=".45"/></g>')
     for index, (name, share, color) in enumerate(shares):
-        left, top = 24 + 184 * (index % 2), 126 + 28 * (index // 2)
+        left, top = 20 + 168 * (index % 2), 78 + 19 * (index // 2)
         parts += [
-            f'<circle class="dot" style="animation-delay:{index * .35:.2f}s" cx="{left + 5}" cy="{top - 4}" r="5" fill="{color}"/>',
-            text(left + 17, top, 14, theme["ink"], name),
-            text(left + 168, top, 14, theme["muted"], f"{share:.0%}", anchor="end"),
+            f'<circle class="dot" style="animation-delay:{index * .35:.2f}s" cx="{left + 4}" cy="{top - 4.5}" r="4" fill="{color}"/>',
+            text(left + 14, top, 13, theme["ink"], name),
+            text(left + 152, top, 13, theme["muted"], f"{share:.0%}", anchor="end"),
         ]
     return card(theme, "Languages: " + ", ".join(f"{n} {s:.0%}" for n, s, _ in shares), parts)
 
@@ -159,8 +161,11 @@ def main():
         sys.exit(f"GitHub API error: {payload.get('errors') or payload}")
     user = payload["data"]["user"]
     shares = language_shares(user["own"]["nodes"])
+    views = 1234 if len(sys.argv) > 2 else read_views(os.environ["PROFILE_LOGIN"])
+    print(f"Profile views: {views}")
     output.mkdir(parents=True, exist_ok=True)
     for name, theme in THEMES.items():
+        (output / f"header-{name}.svg").write_text(banner(name, views), encoding="utf-8")
         (output / f"activity-{name}.svg").write_text(activity_card(theme, user), encoding="utf-8")
         (output / f"languages-{name}.svg").write_text(language_card(theme, shares), encoding="utf-8")
         for layout in ("wide", "tall"):

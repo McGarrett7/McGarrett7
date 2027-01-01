@@ -11,7 +11,7 @@ from art_kit import ASSETS, ICONS, THEMES, escape, fonts, text
 # icon, label, colour, radius, orbit (half-width, half-height, tilt), seconds per lap, direction, start
 LAYOUTS = {
     "wide": dict(
-        size=(900, 440), sun=(290, 226, 37), giant=(746, 226, 31), title=(28, 44), galaxy=(846, 46, .55), belt=(172, 118, 176),
+        size=(900, 440), sun=(290, 226, 37), giant=(746, 226, 31), galaxy=(846, 46, .55), belt=(172, 118, 176),
         planets=[("statistics", "Statistics", "orange", 15, (98, 74, -12), 40, 1, 0.896), ("graph", "Graph learning", "teal", 18, (130, 100, 172), 80, 1, 0.979),
                  ("brain", "Machine learning", "violet", 21, (154, 122, -8), 80, 1, 0.833), ("knowledge", "Knowledge graphs", "gold", 16, (178, 140, 188), 80, 1, 0.562),
                  ("data", "Data engineering", "blue", 25, (206, 152, 174), 80, 1, 0.792)],
@@ -20,7 +20,7 @@ LAYOUTS = {
                ("film", "Films", "green", 13, (98, 138, 6), 60, 1, 0.354), ("camera", "Photography", "green", 14, (98, 138, 6), 60, 1, 0.146),
                ("plane", "Travelling", "green", 13, (98, 138, 6), 60, 1, 0.000)]),
     "tall": dict(
-        size=(400, 1020), sun=(200, 326, 34), giant=(200, 796, 36), title=(20, 42), galaxy=(334, 84, .7), belt=(182, 122, 82),
+        size=(400, 1020), sun=(200, 326, 34), giant=(200, 796, 36), galaxy=(334, 84, .7), belt=(182, 122, 82),
         planets=[("statistics", "Statistics", "orange", 15, (84, 66, 70), 40, 1, 0.625), ("graph", "Graph learning", "teal", 18, (126, 90, 98), 80, 1, 0.042),
                  ("brain", "Machine learning", "violet", 21, (162, 110, 78), 80, 1, 0.479), ("knowledge", "Knowledge graphs", "gold", 17, (204, 126, 94), 80, 1, 0.625),
                  ("data", "Data engineering", "blue", 26, (230, 132, 86), 80, 1, 0.917)],
@@ -142,7 +142,7 @@ def universe(theme, layout):
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(NAME)}. Areas of interest: {escape(", ".join(names[0]))}. Hobbies: {escape(", ".join(names[1]))}">',
            f'<style>{css}</style><defs><clipPath id="frame"><rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="13"/></clipPath>'
            f'<linearGradient id="comet" gradientUnits="userSpaceOnUse" x1="0" x2="110"><stop offset="0" stop-color="{sea}"/><stop offset="1" stop-color="{sea}" stop-opacity="0"/></linearGradient></defs>',
-           f'<rect x=".75" y=".75" width="{width - 1.5}" height="{height - 1.5}" rx="14" fill="{t["bg"]}" stroke="{t["line"]}" stroke-width="1.500"/><g clip-path="url(#frame)">']
+           '<g clip-path="url(#frame)">']  # no frame: the sky blends into the page
 
     # drawn sky: dots, plus signs, four-point stars, a spiral galaxy and a meteor
     dots = "".join(f"M{dice.randint(10, width - 10)} {dice.randint(10, height - 10)}h0" for _ in range(width * height // 6500))
@@ -207,8 +207,6 @@ def universe(theme, layout):
                f'<g transform="translate(0 {-gr * .52:.1f})"><path transform="translate(-8 -8) scale(.667)" d="{ICONS["_lines"]["heart"]}" fill="{green}"/></g>'
                f'<g transform="rotate(-14)">{ring(0)}</g>' + text(0, 4, 13 if wide else 11.5, t["ink"], "Hobbies", "Display", "middle", t["bg"], 4) + "</g>")
     out += movers
-    tx, ty = plan["title"]
-    out.append(text(tx, ty, 21 if wide else 18, sea, "Areas of interest", "Display"))
     return "\n".join(out + ["</g></svg>\n"])
 
 

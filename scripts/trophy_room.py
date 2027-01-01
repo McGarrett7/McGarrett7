@@ -9,9 +9,9 @@ from podium import GRADES, ICON, results
 
 COLORS = {"light": dict(gold="#b27a00", silver="#6b7885", bronze="#b0622b", red="#c0392f"), "dark": dict(gold="#e8b93c", silver="#aab6c2", bronze="#d58a55", red="#e0675d")}
 LAYOUTS = {
-    "wide": dict(width=900, title=(28, 42, 20), cabinet=(206, 694, 28), first=(146, 158, (.86, .76, .76)), others=(136, 5, 95, .45),
-                 shirt=(72, 142, .82), board=(796, 128, .84), rack=(104, None), pennant=(158, 78, .5), rackets=(796, None, 1)),
-    "tall": dict(width=400, title=(20, 38, 19), cabinet=(14, 386, 346), first=(172, 118, (.86, .74, .78)), others=(160, 3, 118, .56),
+    "wide": dict(width=900, crop=18, cabinet=(206, 694, 28), first=(146, 158, (.86, .76, .76)), others=(136, 5, 95, .45),
+                 shirt=(72, 142, .82), board=(796, 128, .84), rack=(104, None), pennant=(160, 76, .6), rackets=(796, None, 1)),
+    "tall": dict(width=400, crop=46, cabinet=(14, 386, 346), first=(172, 118, (.86, .74, .78)), others=(160, 3, 118, .56),
                  shirt=(74, 136, .82), board=(326, 136, .74), rack=(112, 300), pennant=(200, 66, .66), rackets=(306, 330, .74)),
 }
 
@@ -114,13 +114,14 @@ def tactics(x, y, scale, t):
             + f'<circle r="3.400" fill="{t["ink"]}"><animateMotion path="{move}" dur="7s" keyPoints="0;.17;.17;.33;.33;.6;.6;.8;.8;1;1" keyTimes="0;.09;.16;.25;.32;.45;.52;.62;.7;.8;1" calcMode="linear" repeatCount="indefinite"/></circle></g>')
 
 
-def pennant(x, y, scale, t):
+def pennant(x, y, scale, year, t):
+    """Club pennant with the year the GitHub account was opened."""
     sea, tint = t["sea"], mix(t["bg"], t["sea"], .16)
-    return (f'<g transform="translate({x} {y}) scale({scale})"><g fill="none" stroke="{sea}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'
-            f'<path d="M-58 12L0-10L58 12" stroke="{t["muted"]}"/><circle cy="-12" r="3" stroke="{t["muted"]}"/></g><g class="sway"><g fill="none" stroke="{sea}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'
-            f'<path d="M-54 14H54L0 176Z" fill="{tint}"/><path d="M-64 12H64"/><path d="M-40 22H40L0 148Z" stroke-opacity=".4"/>'
-            f'<path d="M0 32C8 37 15 38 22 37V56C22 70 11 78 0 83C-11 78-22 70-22 56V37C-15 38-8 37 0 32Z" fill="{t["bg"]}"/></g>'
-            + text(0, 68, 26, sea, "S", "Race", "middle") + "</g></g>")
+    return (f'<g transform="translate({x} {y}) scale({scale})"><g fill="none" stroke="{sea}" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round">'
+            f'<path d="M-58 12L0-10L58 12" stroke="{t["muted"]}"/><circle cy="-12" r="3" stroke="{t["muted"]}"/></g><g class="sway"><g fill="none" stroke="{sea}" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round">'
+            f'<path d="M-56 14H56L0 176Z" fill="{tint}"/><path d="M-66 12H66"/>'
+            f'<path transform="translate(0 30)" d="M0 24C7 29 14 30 20 29V47C20 60 10 68 0 73C-10 68-20 60-20 47V29C-14 30-7 29 0 24Z" fill="{t["bg"]}"/></g>'
+            + text(0, 42, 25, sea, year, "LabelBold", "middle") + text(0, 87, 25, sea, "S", "Race", "middle") + "</g></g>")
 
 
 def racket(sport, color, back, key):
@@ -165,19 +166,16 @@ def trophy_room(theme, layout, user):
     shelves = [top + drop] + [top + drop + gap * (i + 1) for i in range(max(wide, -(-len(others) // columns)))]  # the wide room always has two shelves
     bottom = shelves[-1] + 74
     floor, height = bottom + 24, bottom + 48
-    css = (fonts("Display", "Race", "Label", "LabelBold") +
+    css = (fonts("Race", "Label", "LabelBold") +
            "@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}.sway{animation:sway 5s ease-in-out infinite}"
            "@keyframes hang{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}.hang{transform-origin:0 -84px;animation:hang 6s ease-in-out infinite}"
            "@keyframes hop{0%,55%,100%{transform:none}75%{transform:translateY(-16px)}}.hop{animation:hop 3.4s ease-in-out infinite}"
            "@keyframes twinkle{0%,65%,100%{transform:scale(0)}82%{transform:scale(1)}}.twinkle{animation:twinkle 4s ease-in-out infinite}"
            "@media (prefers-reduced-motion:reduce){*{animation:none!important}.twinkle{display:none}}")
     label = "Trophy room with my best GitHub results. " + ". ".join(f"{name}, {value:,} {note}, grade {GRADES[grade]}" for name, value, note, grade, _ in ranked)
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(label)}"><style>{css}</style>',
-           f'<rect x=".75" y=".75" width="{width - 1.5}" height="{height - 1.5}" rx="12" fill="{t["bg"]}" stroke="{t["line"]}" stroke-width="1.500"/>']
-    tx, ty, size = plan["title"]
-    out.append(text(tx, ty, size, t["sea"], "Trophy room", "Display"))
-    out.append(text(width - tx, ty, 14 if wide else 13, t["muted"], "graded C to SSS", "Label", "end"))
-    out += [shirt(*plan["shirt"], t), tactics(*plan["board"], t), pennant(*plan["pennant"], t)]
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {plan["crop"]} {width} {height - plan["crop"]}" role="img" aria-label="{escape(label)}"><style>{css}</style>',
+           ]
+    out += [shirt(*plan["shirt"], t), tactics(*plan["board"], t), pennant(*plan["pennant"], user["createdAt"][:4], t)]
     # floor and cabinet
     out.append(f'<g fill="none" stroke="{t["muted"]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M{24 if wide else 10} {floor}H{width - (24 if wide else 10)}" stroke="{t["line"]}"/>'
                f'<path d="M{left + 20} {bottom + 12}V{floor}M{right - 20} {bottom + 12}V{floor}"/><rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top + 12}" rx="6" fill="{t["bg"]}"/>'
