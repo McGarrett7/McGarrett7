@@ -68,14 +68,14 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/snake-caption-dark.svg">
-    <img src="assets/snake-caption-light.svg" width="440" alt="Watch a 🐍 eating my contribution graph">
+    <img src="assets/snake-caption-light.svg" width="600" alt="Watch a 🐍 eating my contribution graph">
   </picture>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/github-snake-dark.svg">
-    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/github-snake.svg" width="640" alt="Snake animation eating my contribution graph">
+    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/github-snake.svg" alt="Snake animation eating my contribution graph">
   </picture>
 </p>
 
