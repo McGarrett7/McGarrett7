@@ -1,4 +1,4 @@
-"""Draw the banner with the profile views, the statistics cards and the profile trophies as SVG (light and dark).
+"""Draw the banner with the profile views, the statistics cards, the contribution radar and the profile trophies as SVG (light and dark).
 
 Runs in GitHub Actions with GITHUB_TOKEN. Standard library only.
 Usage: python scripts/profile_cards.py <output_dir> [saved_response.json]
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from art_kit import fonts
 from podium import podium
+from radar import radar
 from trophy_room import trophy_room
 from views import banner, read_views
 
@@ -26,7 +27,7 @@ query($login: String!) {
       totalPullRequestReviewContributions
       contributionCalendar {
         totalContributions
-        weeks { contributionDays { contributionCount } }
+        weeks { contributionDays { date contributionCount } }
       }
     }
     pullRequests { totalCount }
@@ -169,6 +170,7 @@ def main():
         (output / f"activity-{name}.svg").write_text(activity_card(theme, user), encoding="utf-8")
         (output / f"languages-{name}.svg").write_text(language_card(theme, shares), encoding="utf-8")
         for layout in ("wide", "tall"):
+            (output / f"radar-{layout}-{name}.svg").write_text(radar(name, layout, user["contributionsCollection"]["contributionCalendar"]["weeks"]), encoding="utf-8")
             (output / f"trophies-{layout}-{name}.svg").write_text(TROPHIES(name, layout, user), encoding="utf-8")
 
 

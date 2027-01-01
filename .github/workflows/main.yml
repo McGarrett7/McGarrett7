@@ -26,35 +26,13 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v6
 
-      # The snake and the cards do not depend on each other: if one fails, the other is still published
-      - name: Generate GitHub Contributions Snake Animations
-        id: snake
-        continue-on-error: true
-        uses: Platane/snk@v3
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/github-snake.svg
-            dist/github-snake-dark.svg?palette=github-dark
-            dist/ocean.gif?color_snake=orange&color_dots=#bfd6f6,#8dbdff,#64a1f4,#4b91f1,#3c7dd9
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate statistics cards and trophies
-        id: cards
-        continue-on-error: true
+      - name: Generate banner, statistics cards, radar and trophies
         run: python3 scripts/profile_cards.py cards
         env:
           PROFILE_LOGIN: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to the output branch
-        run: bash scripts/publish.sh dist cards
+        run: bash scripts/publish.sh cards
         env:
           REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-
-      - name: Report failures
-        if: steps.snake.outcome == 'failure' || steps.cards.outcome == 'failure'
-        run: |
-          echo "::error::snake: ${{ steps.snake.outcome }}, cards: ${{ steps.cards.outcome }}"
-          exit 1
