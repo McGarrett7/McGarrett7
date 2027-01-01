@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
-    <img src="assets/header-light.svg" width="100%" alt="Hi there, I'm SONTUNG. Computer Science BSc, Master's student in Data Science.">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/header-dark.svg">
+    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/header-light.svg" width="100%" alt="Hi there, I'm SONTUNG. Computer Science BSc, Master's student in Data Science.">
   </picture>
 </p>
 
@@ -57,25 +57,25 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/activity-dark.svg">
-    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/activity-light.svg" width="400" alt="Contributions in the last year, commits, pull requests and repositories">
+    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/activity-light.svg" width="360" alt="Contributions in the last year, commits, pull requests and repositories">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/languages-dark.svg">
-    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/languages-light.svg" width="400" alt="Most used languages">
+    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/languages-light.svg" width="360" alt="Most used languages">
   </picture>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/snake-caption-dark.svg">
-    <img src="assets/snake-caption-light.svg" width="540" alt="Watch a 🐍 eating my contribution graph">
+    <img src="assets/snake-caption-light.svg" width="440" alt="Watch a 🐍 eating my contribution graph">
   </picture>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/github-snake-dark.svg">
-    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/github-snake.svg" width="100%" alt="Snake animation eating my contribution graph">
+    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/github-snake.svg" width="640" alt="Snake animation eating my contribution graph">
   </picture>
 </p>
 
@@ -95,10 +95,4 @@
   </picture>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
-    <img src="assets/divider-light.svg" width="100%" alt="">
-  </picture>
-  <img src="https://komarev.com/ghpvc/?username=McGarrett7&style=flat&color=0969da&label=Profile+views" alt="Profile views">
-</p>
+<img src="https://komarev.com/ghpvc/?username=McGarrett7&style=flat" width="1" height="1" alt="">
