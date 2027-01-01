@@ -1,7 +1,7 @@
-"""Draw the Tech stack as an animated race on the Red Bull Ring (light and dark) into assets/. Run: python scripts/race_track.py
+"""Draw the Tech stack as an animated race on the Hanoi Street Circuit (light and dark) into assets/. Run: python scripts/race_track.py
 
 Each sector holds one kind of technology and every technology is one turn; PIT holds the tools. Names must exist in scripts/icons.json.
-Adding a name needs one more place in "slots" (or "garages") of the wide layout; the phone layout arranges itself.
+Adding a name needs one more place in "slots" (or one more of the "garages") of the wide layout; the phone layout arranges itself.
 """
 import math
 
@@ -17,31 +17,29 @@ PIT = ("Tools", "#14b87a", ["Jupyter", "Git", "Tableau", "Linux", "Grafana", "Do
 CARS = [("#e10600", "#ffffff"), ("#14a6f7", "#0b1f33"), ("#ff8000", "#1b1b1b"),
         ("#00b894", "#e8fff8"), ("#f3f4f6", "#e10600"), ("#8b5cf6", "#ffd43b")]
 
-# The Red Bull Ring in Spielberg: corners in metres (north up) with a radius in pixels of the wide picture, in driving order.
-# The first straight, from the last corner to turn 1, holds the start line.
-RING = [(1263, 588, 26), (503, 792, 22), (290, 440, 150), (200, 250, 110), (-12, 6, 24), (165, -6, 200), (560, 62, 250),
-        (815, 73, 24), (725, 250, 62), (297, 222, 44), (482, 545, 46), (624, 365, 56), (1195, 352, 40)]
+# The Hanoi Street Circuit around My Dinh stadium: corners (x, y, radius) in driving order, read off the published map of its 22 turns.
+# The two long arms are drawn a little wider apart than in reality, so that both directions stay visible.
+# The first straight, from turn 22 to turn 1, holds the start line.
+HANOI = [(592, 70, 22), (714, 612, 14), (757, 532, 30), (826, 556, 55), (828, 636, 55), (783, 690, 16), (722, 636, 34), (682, 680, 45),
+         (68, 812, 10), (48, 778, 12), (8, 800, 32), (4, 880, 34), (66, 900, 26), (92, 850, 34), (735, 718, 150), (950, 788, 300), (1100, 870, 300),
+         (1222, 960, 14), (1205, 880, 34), (1060, 768, 250), (900, 722, 10), (920, 650, 60), (920, 606, 80), (948, 550, 22), (914, 500, 50),
+         (912, 450, 40), (805, 390, 50), (835, 255, 45), (728, 200, 45), (700, 95, 40)]
 
 
-def ring(left, top, across, down):
-    """RING placed in a picture: metres become pixels with one scale across and one down."""
-    return [(left + x * across, top + y * down, r * across / .665) for x, y, r in RING]
-
-
-def beside(x, distance):
-    """Height of a point below the start straight of the wide circuit."""
-    (x0, y0, _), (x1, y1, _) = TRACKS["wide"]["corners"][:2]
-    return y0 + (x - x0) * (y1 - y0) / (x1 - x0) + distance
+def hanoi(left, top, across, down):
+    """HANOI placed in a picture, with one scale across and one down."""
+    return [(left + x * across, top + y * down, r * across) for x, y, r in HANOI]
 
 
 # slots: one place per technology, grouped by sector in the same order as SECTORS
+# pit: where the lane leaves and joins the start straight, distance to the first garage and between garages
 TRACKS = {
     "wide": dict(
-        size=(900, 636), width=26, line=250, corners=ring(34, 38, .665, .6),
-        slots=[(190, 372), (118, 372), (46, 372), (46, 300), (118, 300), (62, 228)] + list(zip(range(200, 485, 71), (106, 112, 119, 126, 129))) +
-              [(660 + 82 * i, y) for y in (100, 176) for i in range(3)] + [(x, y) for y, row in ((304, (540, 640, 740)), (372, (690, 590, 490))) for x in row],
-        pit=dict(ends=(790, 380), garages=[767 - 59 * i for i in range(7)], half=25), keys=(26, 470), lights=(702, 12, 1)),
-    "tall": dict(size=(400, 694), width=15, line=100, corners=ring(18, 30, .288, .272), rows=(282, 92), lights=(262, 14, .7)),
+        size=(900, 690), width=18, line=235, corners=hanoi(14, -22, .7, .72),
+        slots=[(414 - 67 * i, 410 + 14 * i) for i in range(6)] + [(150 + 76 * i, 636) for i in range(5)] +
+              [(x, y) for y in (456, 380) for x in (862, 794, 726)] + [(x, y) for y in (205, 128) for x in (836, 758, 680)],
+        pit=dict(ends=(14, 366), garages=(54, 39)), keys=(30, 130), lights=(30, 50, 1)),
+    "tall": dict(size=(400, 782), width=10, line=105, corners=hanoi(10, -8, .31, .33), rows=(370, 92), lights=(14, 22, .7)),
 }
 CYCLE = 31.0          # seconds for lights, race and return to the grid
 LIGHTS_OUT = 5.2
@@ -204,21 +202,25 @@ def paint(icon, theme):
     return f'fill="{icon[theme]}"'
 
 
-def pit_lane(t, theme, plan, road):
-    """Service road beside the straight. One car visits every garage, stopping briefly at each."""
+def pit_lane(t, theme, circuit, plan, road):
+    """Service road beside the start straight. One car visits every garage, stopping briefly at each."""
     title, color, items = PIT
-    garages = plan["pit"]["garages"]
-    if len(items) > len(garages):
-        raise SystemExit(f"{len(items)} pit tools, but only {len(garages)} garages.")
-    x0, x1 = plan["pit"]["ends"]
-    way = 1 if x1 > x0 else -1
-    ramp, away = 74, 42
+    enter, leave = plan["pit"]["ends"]
+    first, step = plan["pit"]["garages"]
+    ramp, away = 50, 36
+    (x0, y0), _, u = circuit.parts[0][1:]
+
+    def beside(along, distance):
+        return x0 + u[0] * along - u[1] * distance, y0 + u[1] * along + u[0] * distance
+
+    if first + step * (len(items) - 1) > leave - ramp:
+        raise SystemExit(f"{len(items)} pit tools are too many for the pit lane.")
     points = []
     for i in range(21):  # leave the track and run beside it, then the same backwards
-        u = i / 20
-        points.append((x0 + way * ramp * u, away * (3 * u * u - 2 * u ** 3)))
-    points += [(x1 - (x - x0), y) for x, y in reversed(points)]
-    points = [(x, beside(x, y)) for x, y in points]
+        k = i / 20
+        points.append((enter + ramp * k, away * (3 * k * k - 2 * k ** 3)))
+    points += [(enter + leave - along, distance) for along, distance in reversed(points)]
+    points = [beside(*point) for point in points]
     path = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
     lengths = [0.0]
     for a, b in zip(points, points[1:]):
@@ -232,12 +234,8 @@ def pit_lane(t, theme, plan, road):
            f'<path d="{path}" fill="none" stroke="#9aa3ad" stroke-width="1" stroke-dasharray="4 8"/>']
     clock, where, speed, wait = 0.0, 0.0, 150, 2.1
     keys, stops = [(0.0, 0.0)], []
-    level = math.dist(points[20], points[21])
-    reach = [(gx - points[20][0]) * way for gx in garages]
-    if min(reach) < 0 or max(reach) > level:  # garages wider than the level road: share its length evenly
-        reach = [level * (i + .1) / (len(garages) - .8) for i in range(len(garages))]
-    for place in reach[:len(items)]:
-        target = lengths[20] + place
+    for i in range(len(items)):
+        target = lengths[20] + first + step * i - enter - ramp
         clock += (target - where) / speed + .35
         stops.append(clock)
         keys.append((clock, target / total))
@@ -247,20 +245,18 @@ def pit_lane(t, theme, plan, road):
     clock += (total - where) / speed
     lap = clock + 1.5
     keys += [(clock, 1.0), (lap, 1.0)]
-    for x, name, stop in zip(garages, items, stops):
-        top = beside(x, away + road * .31 + 5)
-        y = round(top + 32, 1)
+    for i, (name, stop) in enumerate(zip(items, stops)):
+        x, y = beside(first + step * i, away + road * .31 + 27)
         icon = ICONS[name]
-        half = plan["pit"]["half"]
-        box = f'd="M-{half} {top - y:.1f}H{half}V20H-{half}Z"'
+        box = 'x="-19" y="-18.500" width="42" height="37" rx="6"'
         glow = f'<animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;{stop / lap:.4f};{(stop + wait) / lap:.4f}" dur="{lap:.2f}s" repeatCount="indefinite"/>'
-        out.append(f'<g transform="translate({x} {y})"><path {box} fill="{t["tile"]}" stroke="{color}" stroke-width="1.800"/>'
-                   f'<path {box} fill="{color}" fill-opacity=".25" stroke="{color}" stroke-width="3" opacity="0">{glow}</path>'
-                   f'<path transform="translate(-12.500 -21) scale(1.042)" {paint(icon, theme)} d="{icon["path"]}"/>'
-                   + text(0, 37, 14 if half > 24 else 13, t["ink"], name, "LabelBold", "middle") + "</g>")
+        out.append(f'<g transform="translate({x:.1f} {y:.1f})"><rect {box} fill="{t["tile"]}" stroke="{color}" stroke-width="1.800"/>'
+                   f'<rect {box} fill="{color}" fill-opacity=".25" stroke="{color}" stroke-width="3" opacity="0">{glow}</rect>'
+                   f'<path transform="translate(-10 -12)" {paint(icon, theme)} d="{icon["path"]}"/>'
+                   + text(-27, 5, 14, t["ink"], name, "LabelBold", "end") + "</g>")
     fade = f'<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.02;{clock / lap - .02:.3f};{clock / lap:.3f};1" dur="{lap:.2f}s" repeatCount="indefinite"/>'
     out.append(f'<g opacity="0">{fade}<animateMotion path="{path}" dur="{lap:.2f}s" repeatCount="indefinite" rotate="auto" calcMode="linear" '
-               f'keyTimes="{";".join(f"{a / lap:.4f}" for a, _ in keys)}" keyPoints="{";".join(f"{b:.4f}" for _, b in keys)}"/><g transform="scale(.8)">{car("#ffd43b", "#111111", False)}</g></g>')
+               f'keyTimes="{";".join(f"{a / lap:.4f}" for a, _ in keys)}" keyPoints="{";".join(f"{b:.4f}" for _, b in keys)}"/><g transform="scale(.6)">{car("#ffd43b", "#111111", False)}</g></g>')
     return out
 
 
@@ -328,17 +324,17 @@ def draw(t, theme, layout):
            ]
 
     if wide:
-        out += pit_lane(t, theme, plan, road)
+        out += pit_lane(t, theme, circuit, plan, road)
 
     # road: run-off, sector colour, white edge, asphalt, kerbs
     full = circuit.path() + "Z"
     grass = "#dff1e2" if theme == "light" else "#10231a"
     out.append(f'<path d="{full}" fill="none" stroke="{grass}" stroke-width="{road * 2.1:.0f}" stroke-linejoin="round"/>')
     for (a, b), (_, color, _) in zip(zip(borders, borders[1:]), SECTORS):
-        out.append(f'<path d="{circuit.piece(a, b)}" fill="none" stroke="{color}" stroke-width="{road + (10 if wide else 6)}"/>')
+        out.append(f'<path d="{circuit.piece(a, b)}" fill="none" stroke="{color}" stroke-width="{road + (8 if wide else 5)}"/>')
     out.append(f'<path d="{full}" fill="none" stroke="#f4f6f8" stroke-width="{road + 2}"/>'
                f'<path d="{full}" fill="none" stroke="#33383f" stroke-width="{road - 1}"/>')
-    kerbs = 6 if wide else 3.5
+    kerbs = 4.5 if wide else 2.5
     for a, b, turn in circuit.corners():
         if turn["angle"] < .6:  # the gentle bends have no kerbs
             continue
@@ -348,10 +344,10 @@ def draw(t, theme, layout):
     out.append(f'<path d="{full}" fill="none" stroke="#565d66" stroke-width="1.5" stroke-dasharray="10 14"/>')
 
     # grid boxes and start line
-    gap = 27 if wide else 13
+    gap = 23 if wide else 12
     grid = [line - gap * (i + .65) for i in range(len(CARS))]
     for i, place in enumerate(grid):
-        x, y, u = circuit.at(place + (20 if wide else 9), (-1 if i % 2 == 0 else 1) * road * .235)
+        x, y, u = circuit.at(place + (14 if wide else 8), (-1 if i % 2 == 0 else 1) * road * .235)
         angle = math.degrees(math.atan2(u[1], u[0]))
         out.append(f'<path transform="translate({x:.1f} {y:.1f}) rotate({angle:.1f}) scale({road / 30:.2f})" d="M-7-6.500H0V6.500H-7" fill="none" stroke="#fff" stroke-width="1.500" opacity=".85"/>')
     x, y, u = circuit.at(line + 6)
@@ -387,7 +383,7 @@ def draw(t, theme, layout):
             spots.append(circuit.lane_fraction(grid[i] + circuit.length + travelled(second, i) + swing, offset, LAPS + 2))
         out.append(f'<g><animateMotion dur="{CYCLE}s" repeatCount="indefinite" rotate="auto" calcMode="linear" '
                    f'keyTimes="{";".join(f"{s / CYCLE:.4f}" for s in samples)}" keyPoints="{";".join(f"{v:.5f}" for v in spots)}">'
-                   f'<mpath href="#lane{lane}"/></animateMotion><g transform="scale({.9 if wide else .5})">{car(*CARS[i])}</g></g>')
+                   f'<mpath href="#lane{lane}"/></animateMotion><g transform="scale({.66 if wide else .4})">{car(*CARS[i])}</g></g>')
 
     # header: start lights
     lx, ly, scale = plan["lights"]
