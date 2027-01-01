@@ -10,11 +10,11 @@ from art_kit import THEMES, escape, fonts, text
 
 GREEN = "#3ddc84"
 TURN = 8  # seconds per sweep
-FLIGHTS = 6  # busiest days in the list
 PLANE = "M30 0C30-3 24-4 18-4H6L-8-26H-14L-7-4H-20L-27-12H-31L-28 0L-31 12H-27L-20 4H-7L-14 26H-8L6 4H18C24 4 30 3 30 0Z"
+# dial: centre and radius; flights: left, top, width and number of busiest days listed; month: letter size on the dial
 LAYOUTS = {
-    "wide": dict(size=(900, 272), dial=(160, 136, 112), flights=(330, 6, 544)),
-    "tall": dict(size=(400, 580), dial=(200, 150, 124), flights=(12, 312, 376)),
+    "wide": dict(size=(900, 272), dial=(160, 136, 112), flights=(330, 6, 544, 6), month=10.3),
+    "tall": dict(size=(400, 444), dial=(200, 130, 106), flights=(12, 270, 376, 4), month=10),
 }
 
 
@@ -22,7 +22,7 @@ def amount(count):
     return f"{count:,} contribution{'' if count == 1 else 's'}"
 
 
-def dial(cx, cy, r, days, peak, t):
+def dial(cx, cy, r, month, days, peak, t):
     out = [f'<circle cx="{cx}" cy="{cy}" r="{r + 22}" fill="#07160f" stroke="{t["line"]}" stroke-width="2"/>']
     out += [f'<circle cx="{cx}" cy="{cy}" r="{r * i / 4:.0f}" fill="none" stroke="{GREEN}" opacity=".28"/>' for i in range(1, 5)]
     out.append(f'<path d="M{cx - r} {cy}H{cx + r}M{cx} {cy - r}V{cy + r}" stroke="{GREEN}" opacity=".22"/>')
@@ -33,8 +33,8 @@ def dial(cx, cy, r, days, peak, t):
 
     for index, (day, _) in enumerate(days):
         if day.day == 1 and index < len(days) - 14:  # the newest month would sit on top of the oldest
-            x, y = place(index, r + 11)
-            out.append(text(round(x, 1), round(y + 3, 1), 9.5, GREEN, f"{day:%b}", anchor="middle"))
+            x, y = place(index, r + 10)
+            out.append(text(round(x, 1), round(y + month / 3, 1), month, GREEN, f"{day:%b}", anchor="middle"))
 
     def edge(back):
         angle = math.radians(back)
@@ -68,16 +68,16 @@ def flight(x, y, width, day, count, peak, wide, t):
 def radar(theme, layout, weeks):
     """weeks: contributionCalendar.weeks from the GitHub API, with date and contributionCount for every day."""
     t, plan = THEMES[theme], LAYOUTS[layout]
+    x, y, strip, listed = plan["flights"]
     days = [(date.fromisoformat(day["date"]), day["contributionCount"]) for week in weeks for day in week["contributionDays"]]
-    busiest = sorted((d for d in days if d[1]), key=lambda d: (-d[1], d[0]))[:FLIGHTS]
+    busiest = sorted((d for d in days if d[1]), key=lambda d: (-d[1], d[0]))[:listed]
     peak = busiest[0][1] if busiest else 1
     width, height = plan["size"]
     label = f"Radar with {amount(sum(count for _, count in days))} in the last year. Busiest days: " + ", ".join(f"{day:%b} {day.day}, {amount(count)}" for day, count in busiest)
     css = (fonts("Label", "LabelBold") + f"@keyframes blip{{0%{{opacity:1}}70%,100%{{opacity:.3}}}}.blip{{animation:blip {TURN}s linear infinite}}"
            "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(label)}"><style>{css}</style>']
-    out += dial(*plan["dial"], days, peak, t)
-    x, y, strip = plan["flights"]
+    out += dial(*plan["dial"], plan["month"], days, peak, t)
     for i, (day, count) in enumerate(busiest):
         out += flight(x, y + 44 * i, strip, day, count, peak, layout == "wide", t)
     return "\n".join(out + ["</svg>\n"])

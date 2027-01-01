@@ -77,7 +77,7 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-tall-dark.svg">
     <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-tall-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-wide-dark.svg">
-    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-wide-light.svg" width="100%" alt="Air traffic radar of the last year: every day with contributions is an aircraft, the busiest days are listed as flights">
+    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-wide-light.svg" width="720" alt="Air traffic radar of the last year: every day with contributions is an aircraft, the busiest days are listed as flights">
   </picture>
 </p>
 
