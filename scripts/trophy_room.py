@@ -92,12 +92,12 @@ def caption(x, y, item, color, t, big):
               f'<path d="M{x - bar / 2:.1f} {y + 43}h{max(.1, bar * progress):.1f}" stroke="{color}" stroke-width="3" stroke-linecap="round"/>')
 
 
-def shirt(x, y, scale, t):
-    tint = mix(t["bg"], t["sea"], .16)
-    return (f'<g transform="translate({x} {y}) scale({scale})"><g class="hang" fill="none" stroke="{t["sea"]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'
+def shirt(x, y, scale, t, color):
+    tint = mix(t["bg"], color, .2)
+    return (f'<g transform="translate({x} {y}) scale({scale})"><g class="hang" fill="none" stroke="{color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'
             f'<path d="M0-66V-72C0-78 8-78 8-84C8-91-4-91-4-84" stroke="{t["muted"]}"/><path d="M-22-56L0-66L22-56" stroke="{t["muted"]}"/>'
             f'<path d="M-20-58L-46-47L-62-10L-42-2L-35-17V58H35V-17L42-2L62-10L46-47L20-58Q0-42-20-58Z" fill="{tint}"/><path d="M-25-56Q0-34 25-56M-59-17L-39-9M59-17L39-9M-35 50H35"/></g>'
-            f'<g class="hang">' + text(0, -20, 12.5, t["sea"], "SONTUNG", "LabelBold", "middle") + text(0, 31, 46, t["sea"], "20", "Race", "middle") + "</g></g>")
+            f'<g class="hang">' + text(0, -20, 12.5, color, "SONTUNG", "LabelBold", "middle") + text(0, 31, 46, color, "20", "Race", "middle") + "</g></g>")
 
 
 def tactics(x, y, scale, t):
@@ -134,11 +134,12 @@ def racket(sport, color, back, key):
 
 
 def rackets(x, y, scale, t, colors):
-    """Tennis and badminton rackets leaning on each other, a shuttlecock hopping between them."""
+    """Tennis and badminton rackets leaning on each other, a shuttlecock hopping between them and a tennis ball bouncing beside."""
     line = 'fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'
     return (f'<g transform="translate({x} {y}) scale({scale})" {line}><g transform="translate(34 0) rotate(-35)" stroke="{t["muted"]}">{racket("badminton", t["muted"], t["bg"], "net1")}</g>'
             f'<g transform="translate(-30 0) rotate(34)" stroke="{t["sea"]}">{racket("tennis", t["sea"], t["bg"], "net2")}</g>'
-            f'<g transform="translate(-3 -136) rotate(8) scale(.7)" stroke="{t["ink"]}" stroke-width="2.600"><g class="hop">{shuttlecock(t["ink"], t["bg"])}</g></g></g>')
+            f'<g transform="translate(-3 -136) rotate(8) scale(.7)" stroke="{t["ink"]}" stroke-width="2.600"><g class="hop">{shuttlecock(t["ink"], t["bg"])}</g></g>'
+            f'<g transform="translate(62 -14)"><g class="hop" stroke="{colors["gold"]}">{ball("tennis", 13, colors["gold"], t["bg"], "court", 9)}</g></g></g>')
 
 
 def pickleball(x, y, turn, scale, ball_at, t, colors):
@@ -153,7 +154,7 @@ def pickleball(x, y, turn, scale, ball_at, t, colors):
 
 
 def rack(x, y, floor, t, colors):
-    """Football, volleyball and tennis ball on a stand (or wall shelf), a plain supporter's scarf over the edge."""
+    """Football and volleyball on a stand (or wall shelf), a plain supporter's scarf over the edge."""
     line = 'fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'
     top, red = y or floor - 74, colors["red"]
     legs = f"M{x - 76} {top}H{x + 76}" + (f"M{x - 76} {top + 22}L{x - 62} {top}M{x + 76} {top + 22}L{x + 62} {top}" if y else f"M{x - 62} {top}V{floor}M{x + 62} {top}V{floor}M{x - 62} {top + 52}H{x + 62}")
@@ -163,7 +164,7 @@ def rack(x, y, floor, t, colors):
              f'<path d="M2 {size}v7M7.300 {size}v7M12.600 {size}v7M18 {size}v7"/></g>')
     return (f'<g {line}><path d="{legs}" stroke="{t["muted"]}"/><g transform="translate({x - 35} {top - 35})" stroke="{t["sea"]}">{ball("football", 34, t["sea"], t["bg"], "match", 26)}</g>'
             f'<g transform="translate({x + 35} {top - 35})" stroke="{t["sea"]}">{ball("volleyball", 34, t["sea"], t["bg"], "volley", 32)}</g>'
-            f'<g transform="translate({x} {top - 70})"><g class="hop" stroke="{colors["gold"]}">{ball("tennis", 14, colors["gold"], t["bg"], "court", 9)}</g></g>{scarf}</g>')
+            f'{scarf}</g>')
 
 
 def trophy_room(theme, layout, user):
@@ -186,7 +187,7 @@ def trophy_room(theme, layout, user):
     label = "Trophy room with my best GitHub results. " + ". ".join(f"{name}, {value:,} {note}, grade {GRADES[grade]}" for name, value, note, grade, _ in ranked)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {plan["crop"]} {width} {height - plan["crop"]}" role="img" aria-label="{escape(label)}"><style>{css}</style>',
            ]
-    out += [shirt(*plan["shirt"], t), tactics(*plan["board"], t), pennant(*plan["pennant"], user["createdAt"][:4], t)]
+    out += [shirt(*plan["shirt"], t, metal["red"]), tactics(*plan["board"], t), pennant(*plan["pennant"], user["createdAt"][:4], t)]
     # floor and cabinet
     out.append(f'<g fill="none" stroke="{t["muted"]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M{24 if wide else 10} {floor}H{width - (24 if wide else 10)}" stroke="{t["line"]}"/>'
                f'<path d="M{left + 20} {bottom + 12}V{floor}M{right - 20} {bottom + 12}V{floor}"/><rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top + 12}" rx="6" fill="{t["bg"]}"/>'
