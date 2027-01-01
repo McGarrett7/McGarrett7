@@ -12,12 +12,12 @@
 <text x="20" y="33" font-family="Display,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#0a84d0" text-anchor="start">Languages</text>
 <text x="340" y="33" font-family="Label,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e" text-anchor="end">average share per repository</text>
 <clipPath id="bar"><rect x="20" y="46" width="320" height="9" rx="4.500"/></clipPath><g clip-path="url(#bar)">
-<rect x="20.00" y="46" width="150.64" height="9" fill="#3572A5"/>
-<rect x="170.34" y="46" width="53.63" height="9" fill="#b07219"/>
-<rect x="223.67" y="46" width="34.44" height="9" fill="#DA5B0B"/>
-<rect x="257.82" y="46" width="26.07" height="9" fill="#e34c26"/>
-<rect x="283.59" y="46" width="18.08" height="9" fill="#f34b7d"/>
-<rect x="301.37" y="46" width="38.93" height="9" fill="#8b949e"/>
+<rect x="20.00" y="46" width="150.48" height="9" fill="#3572A5"/>
+<rect x="170.18" y="46" width="53.63" height="9" fill="#b07219"/>
+<rect x="223.51" y="46" width="34.44" height="9" fill="#DA5B0B"/>
+<rect x="257.65" y="46" width="26.07" height="9" fill="#e34c26"/>
+<rect x="283.42" y="46" width="18.08" height="9" fill="#f34b7d"/>
+<rect x="301.20" y="46" width="39.10" height="9" fill="#8b949e"/>
 <path class="sheen" d="M0 46H40L31 55H-9Z" fill="#fff" opacity=".45"/></g>
 <circle class="dot" style="animation-delay:0.00s" cx="24" cy="73.5" r="4" fill="#3572A5"/>
 <text x="34" y="78" font-family="Label,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="start">Python</text>
