@@ -1,0 +1,171 @@
+"""Draw the profile statistics cards and the profile trophies as SVG (light and dark).
+
+Runs in GitHub Actions with GITHUB_TOKEN. Standard library only.
+Usage: python scripts/profile_cards.py <output_dir> [saved_response.json]
+"""
+import json
+import os
+import sys
+import urllib.request
+from html import escape
+from pathlib import Path
+
+from art_kit import fonts
+from podium import podium
+from trophy_room import trophy_room
+
+QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    createdAt
+    followers { totalCount }
+    issues { totalCount }
+    contributionsCollection {
+      totalCommitContributions
+      totalPullRequestReviewContributions
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { contributionCount } }
+      }
+    }
+    pullRequests { totalCount }
+    all: repositories(ownerAffiliations: OWNER, privacy: PUBLIC) { totalCount }
+    own: repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false) {
+      nodes { stargazerCount languages(first: 20) { edges { size node { name color } } } }
+    }
+  }
+}"""
+
+THEMES = {
+    "light": dict(bg="#ffffff", line="#d1d9e0", ink="#1f2328", muted="#59636e", accent="#0a84d0"),
+    "dark": dict(bg="#0d1117", line="#3d444d", ink="#f0f6fc", muted="#9198a1", accent="#14a6f7"),
+}
+FONTS = fonts("Display", "Label", "LabelBold")
+TOP_LANGUAGES = 5
+TROPHIES = trophy_room  # trophy_room: football club trophy room, podium: race podium
+STYLE = """<style>
+@keyframes wave{0%,24%,100%{transform:none}10%{transform:scaleY(1.35)}}
+.bar{transform-box:fill-box;transform-origin:bottom;animation:wave 4s ease-in-out infinite}
+@keyframes sheen{0%{transform:translateX(-90px)}60%,100%{transform:translateX(450px)}}
+.sheen{animation:sheen 4s ease-in-out infinite}
+@keyframes pulse{0%,20%,100%{transform:none}8%{transform:scale(1.5)}}
+.dot{transform-box:fill-box;transform-origin:center;animation:pulse 4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.sheen{display:none}}
+</style>"""
+
+
+def fetch(login, token):
+    body = json.dumps({"query": QUERY, "variables": {"login": login}}).encode()
+    request = urllib.request.Request(
+        "https://api.github.com/graphql",
+        data=body,
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
+def language_shares(repositories):
+    """Average each language's share over repositories, so one large notebook cannot dominate."""
+    totals, colors, counted = {}, {}, 0
+    for repository in repositories:
+        edges = repository["languages"]["edges"]
+        size = sum(edge["size"] for edge in edges)
+        if not size:
+            continue
+        counted += 1
+        for edge in edges:
+            name = edge["node"]["name"]
+            totals[name] = totals.get(name, 0) + edge["size"] / size
+            colors[name] = edge["node"]["color"] or "#8b949e"
+    ranked = sorted(totals.items(), key=lambda item: -item[1])
+    shares = [(name, value / counted, colors[name]) for name, value in ranked[:TOP_LANGUAGES]]
+    rest = sum(value for _, value in ranked[TOP_LANGUAGES:])
+    if rest:
+        shares.append(("Other", rest / counted, "#8b949e"))
+    return shares
+
+
+def card(theme, label, parts):
+    return "\n".join([
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="210" viewBox="0 0 400 210" '
+        f'role="img" aria-label="{escape(label)}">',
+        f'<rect x=".5" y=".5" width="399" height="209" rx="12" fill="{theme["bg"]}" stroke="{theme["line"]}"/>',
+        STYLE.replace("<style>", "<style>" + FONTS),
+        *parts,
+        "</svg>\n",
+    ])
+
+
+def text(x, y, size, fill, value, font="Label", anchor="start"):
+    return (f'<text x="{x}" y="{y}" font-family="{font},\'Segoe UI\',Helvetica,Arial,sans-serif" font-size="{size}" '
+            f'fill="{fill}" text-anchor="{anchor}">{escape(str(value))}</text>')
+
+
+def activity_card(theme, user):
+    collection = user["contributionsCollection"]
+    calendar = collection["contributionCalendar"]
+    weeks = [sum(day["contributionCount"] for day in week["contributionDays"]) for week in calendar["weeks"]]
+    peak = max(weeks + [1])
+    total = calendar["totalContributions"]
+    parts = [
+        text(24, 52, 34, theme["accent"], f"{total:,}", "Display"),
+        text(24, 75, 15, theme["muted"], "contributions in the last year"),
+    ]
+    step = 352 / max(len(weeks), 1)
+    for index, count in enumerate(weeks):
+        height = max(2, 36 * count / peak)
+        fill = theme["accent"] if count else theme["line"]
+        parts.append(f'<rect class="bar" style="animation-delay:{index * .05:.2f}s" x="{24 + index * step:.1f}" y="{134 - height:.1f}" width="{step - 2:.1f}" '
+                     f'height="{height:.1f}" rx="1" fill="{fill}"/>')
+    figures = [
+        (collection["totalCommitContributions"], "commits"),
+        (user["pullRequests"]["totalCount"], "pull requests"),
+        (user["all"]["totalCount"], "repositories"),
+    ]
+    for (value, name), x in zip(figures, (24, 158, 276)):
+        parts += [text(x, 170, 18, theme["ink"], f"{value:,}", "Display"), text(x, 190, 14, theme["muted"], name)]
+    return card(theme, f"{total} contributions in the last year", parts)
+
+
+def language_card(theme, shares):
+    parts = [
+        text(24, 42, 20, theme["accent"], "Languages", "Display"),
+        text(24, 64, 15, theme["muted"], "average share per repository"),
+        '<clipPath id="bar"><rect x="24" y="82" width="352" height="12" rx="6"/></clipPath><g clip-path="url(#bar)">',
+    ]
+    x = 24.0
+    for _, share, color in shares:
+        parts.append(f'<rect x="{x:.2f}" y="82" width="{share * 352 + 0.3:.2f}" height="12" fill="{color}"/>')
+        x += share * 352
+    parts.append('<path class="sheen" d="M0 82H46L34 94H-12Z" fill="#fff" opacity=".45"/></g>')
+    for index, (name, share, color) in enumerate(shares):
+        left, top = 24 + 184 * (index % 2), 126 + 28 * (index // 2)
+        parts += [
+            f'<circle class="dot" style="animation-delay:{index * .35:.2f}s" cx="{left + 5}" cy="{top - 4}" r="5" fill="{color}"/>',
+            text(left + 17, top, 14, theme["ink"], name),
+            text(left + 168, top, 14, theme["muted"], f"{share:.0%}", anchor="end"),
+        ]
+    return card(theme, "Languages: " + ", ".join(f"{n} {s:.0%}" for n, s, _ in shares), parts)
+
+
+def main():
+    output = Path(sys.argv[1])
+    if len(sys.argv) > 2:
+        payload = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    else:
+        payload = fetch(os.environ["PROFILE_LOGIN"], os.environ["GITHUB_TOKEN"])
+    if payload.get("errors") or not payload.get("data", {}).get("user"):
+        sys.exit(f"GitHub API error: {payload.get('errors') or payload}")
+    user = payload["data"]["user"]
+    shares = language_shares(user["own"]["nodes"])
+    output.mkdir(parents=True, exist_ok=True)
+    for name, theme in THEMES.items():
+        (output / f"activity-{name}.svg").write_text(activity_card(theme, user), encoding="utf-8")
+        (output / f"languages-{name}.svg").write_text(language_card(theme, shares), encoding="utf-8")
+        for layout in ("wide", "tall"):
+            (output / f"trophies-{layout}-{name}.svg").write_text(TROPHIES(name, layout, user), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
