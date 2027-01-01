@@ -14,6 +14,9 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: profile-images
+
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -21,9 +24,12 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
 
+      # The snake and the cards do not depend on each other: if one fails, the other is still published
       - name: Generate GitHub Contributions Snake Animations
+        id: snake
+        continue-on-error: true
         uses: Platane/snk@v3
         with:
           github_user_name: ${{ github.repository_owner }}
@@ -34,19 +40,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # snk runs in Docker and creates dist as root, so write elsewhere and copy
-      - name: Generate statistics cards
-        run: |
-          python3 scripts/profile_cards.py cards
-          sudo cp cards/*.svg dist/
+      - name: Generate statistics cards and trophies
+        id: cards
+        continue-on-error: true
+        run: python3 scripts/profile_cards.py cards
         env:
           PROFILE_LOGIN: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Deploy to Output Branch
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-          publish_branch: output
-          commit_message: "Update snake animation [skip ci]"
+      - name: Publish to the output branch
+        run: bash scripts/publish.sh dist cards
+        env:
+          REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+
+      - name: Report failures
+        if: steps.snake.outcome == 'failure' || steps.cards.outcome == 'failure'
+        run: |
+          echo "::error::snake: ${{ steps.snake.outcome }}, cards: ${{ steps.cards.outcome }}"
+          exit 1

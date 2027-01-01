@@ -9,8 +9,8 @@ from podium import GRADES, ICON, results
 
 COLORS = {"light": dict(gold="#b27a00", silver="#6b7885", bronze="#b0622b", red="#c0392f"), "dark": dict(gold="#e8b93c", silver="#aab6c2", bronze="#d58a55", red="#e0675d")}
 LAYOUTS = {
-    "wide": dict(width=900, title=(28, 46, 20), cabinet=(206, 694, 76), first=(200, 158, (1.06, .94, .94)), others=(166, 5, 95, .56),
-                 shirt=(104, 190, 1.05), board=(796, 192, 1), rack=(104, None), pennant=(104, 272, .5), rackets=(796, None, 1.2)),
+    "wide": dict(width=900, title=(28, 42, 20), cabinet=(206, 694, 28), first=(146, 158, (.86, .76, .76)), others=(136, 5, 95, .45),
+                 shirt=(72, 142, .82), board=(796, 128, .84), rack=(104, None), pennant=(158, 78, .5), rackets=(796, None, 1)),
     "tall": dict(width=400, title=(20, 38, 19), cabinet=(14, 386, 346), first=(172, 118, (.86, .74, .78)), others=(160, 3, 118, .56),
                  shirt=(74, 136, .82), board=(326, 136, .74), rack=(112, 300), pennant=(200, 66, .66), rackets=(306, 330, .74)),
 }
@@ -114,13 +114,13 @@ def tactics(x, y, scale, t):
             + f'<circle r="3.400" fill="{t["ink"]}"><animateMotion path="{move}" dur="7s" keyPoints="0;.17;.17;.33;.33;.6;.6;.8;.8;1;1" keyTimes="0;.09;.16;.25;.32;.45;.52;.62;.7;.8;1" calcMode="linear" repeatCount="indefinite"/></circle></g>')
 
 
-def pennant(x, y, scale, since, t):
+def pennant(x, y, scale, t):
     sea, tint = t["sea"], mix(t["bg"], t["sea"], .16)
     return (f'<g transform="translate({x} {y}) scale({scale})"><g fill="none" stroke="{sea}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'
             f'<path d="M-58 12L0-10L58 12" stroke="{t["muted"]}"/><circle cy="-12" r="3" stroke="{t["muted"]}"/></g><g class="sway"><g fill="none" stroke="{sea}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'
             f'<path d="M-54 14H54L0 176Z" fill="{tint}"/><path d="M-64 12H64"/><path d="M-40 22H40L0 148Z" stroke-opacity=".4"/>'
             f'<path d="M0 32C8 37 15 38 22 37V56C22 70 11 78 0 83C-11 78-22 70-22 56V37C-15 38-8 37 0 32Z" fill="{t["bg"]}"/></g>'
-            + text(0, 68, 26, sea, "S", "Race", "middle") + text(0, 102, 13, sea, since, "LabelBold", "middle") + "</g></g>")
+            + text(0, 68, 26, sea, "S", "Race", "middle") + "</g></g>")
 
 
 def racket(sport, color, back, key):
@@ -177,7 +177,7 @@ def trophy_room(theme, layout, user):
     tx, ty, size = plan["title"]
     out.append(text(tx, ty, size, t["sea"], "Trophy room", "Display"))
     out.append(text(width - tx, ty, 14 if wide else 13, t["muted"], "graded C to SSS", "Label", "end"))
-    out += [shirt(*plan["shirt"], t), tactics(*plan["board"], t), pennant(*plan["pennant"], user["createdAt"][:4], t)]
+    out += [shirt(*plan["shirt"], t), tactics(*plan["board"], t), pennant(*plan["pennant"], t)]
     # floor and cabinet
     out.append(f'<g fill="none" stroke="{t["muted"]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M{24 if wide else 10} {floor}H{width - (24 if wide else 10)}" stroke="{t["line"]}"/>'
                f'<path d="M{left + 20} {bottom + 12}V{floor}M{right - 20} {bottom + 12}V{floor}"/><rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top + 12}" rx="6" fill="{t["bg"]}"/>'

@@ -11,14 +11,14 @@ from art_kit import ASSETS, ICONS, THEMES, escape, fonts, text
 # icon, label, colour, radius, orbit (half-width, half-height, tilt), seconds per lap, direction, start
 LAYOUTS = {
     "wide": dict(
-        size=(900, 660), sun=(290, 334, 40), giant=(746, 430, 40), title=(28, 46), galaxy=(792, 104, 1.0), belt=(200, 170, 176),
-        planets=[("statistics", "Statistics", "orange", 18, (98, 80, -24), 40, 1, 0.646), ("graph", "Graph learning", "teal", 22, (142, 120, 22), 80, 1, 0.104),
-                 ("brain", "Machine learning", "violet", 26, (182, 152, -158), 80, 1, 0.854), ("knowledge", "Knowledge graphs", "gold", 21, (220, 190, 198), 80, 1, 0.229),
-                 ("data", "Data engineering", "blue", 32, (250, 228, 166), 80, 1, 0.125)],
-        moons=[("tennis", "Tennis", "green", 14, (76, 72, -30), 60, 1, 0.604), ("football", "Football", "green", 17, (76, 72, -30), 60, 1, 0.375),
-               ("music", "Music", "green", 15, (104, 108, 58), 60, 1, 0.667), ("volleyball", "Volleyball", "green", 18, (104, 108, 58), 60, 1, 0.792),
-               ("film", "Films", "green", 15, (122, 142, 20), 60, 1, 0.375), ("camera", "Photography", "green", 18, (122, 142, 20), 60, 1, 0.646),
-               ("plane", "Travelling", "green", 16, (116, 178, 8), 60, 1, 0.104)]),
+        size=(900, 440), sun=(290, 226, 37), giant=(746, 226, 31), title=(28, 44), galaxy=(846, 46, .55), belt=(172, 118, 176),
+        planets=[("statistics", "Statistics", "orange", 15, (98, 74, -12), 40, 1, 0.896), ("graph", "Graph learning", "teal", 18, (130, 100, 172), 80, 1, 0.979),
+                 ("brain", "Machine learning", "violet", 21, (154, 122, -8), 80, 1, 0.833), ("knowledge", "Knowledge graphs", "gold", 16, (178, 140, 188), 80, 1, 0.562),
+                 ("data", "Data engineering", "blue", 25, (206, 152, 174), 80, 1, 0.792)],
+        moons=[("tennis", "Tennis", "green", 12, (64, 56, -20), 60, 1, 0.312), ("football", "Football", "green", 14, (64, 56, -20), 60, 1, 0.583),
+               ("music", "Music", "green", 13, (88, 92, 20), 60, 1, 0.646), ("volleyball", "Volleyball", "green", 15, (88, 92, 20), 60, 1, 0.792),
+               ("film", "Films", "green", 13, (98, 138, 6), 60, 1, 0.354), ("camera", "Photography", "green", 14, (98, 138, 6), 60, 1, 0.146),
+               ("plane", "Travelling", "green", 13, (98, 138, 6), 60, 1, 0.000)]),
     "tall": dict(
         size=(400, 1020), sun=(200, 326, 34), giant=(200, 796, 36), title=(20, 42), galaxy=(334, 84, .7), belt=(182, 122, 82),
         planets=[("statistics", "Statistics", "orange", 15, (84, 66, 70), 40, 1, 0.625), ("graph", "Graph learning", "teal", 18, (126, 90, 98), 80, 1, 0.042),

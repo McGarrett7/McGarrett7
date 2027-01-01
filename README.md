@@ -18,7 +18,7 @@
 <h3>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/heading-overview-dark.svg">
-    <img src="assets/heading-overview-light.svg" width="100%" height="74" alt="Overview">
+    <img src="assets/heading-overview-light.svg" width="100%" height="56" alt="Overview">
   </picture>
 </h3>
 
@@ -34,7 +34,7 @@
 <h3>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/heading-stack-dark.svg">
-    <img src="assets/heading-stack-light.svg" width="100%" height="74" alt="Data stack">
+    <img src="assets/heading-stack-light.svg" width="100%" height="56" alt="Data stack">
   </picture>
 </h3>
 
@@ -50,7 +50,7 @@
 <h3>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/heading-numbers-dark.svg">
-    <img src="assets/heading-numbers-light.svg" width="100%" height="74" alt="GitHub in numbers">
+    <img src="assets/heading-numbers-light.svg" width="100%" height="56" alt="GitHub in numbers">
   </picture>
 </h3>
 
@@ -68,7 +68,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/snake-caption-dark.svg">
-    <img src="assets/snake-caption-light.svg" width="620" alt="Watch a 🐍 eating my contribution graph">
+    <img src="assets/snake-caption-light.svg" width="540" alt="Watch a 🐍 eating my contribution graph">
   </picture>
 </p>
 
@@ -82,7 +82,7 @@
 <h3>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/heading-trophies-dark.svg">
-    <img src="assets/heading-trophies-light.svg" width="100%" height="74" alt="Profile trophies">
+    <img src="assets/heading-trophies-light.svg" width="100%" height="56" alt="Profile trophies">
   </picture>
 </h3>
 

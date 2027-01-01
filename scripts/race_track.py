@@ -20,17 +20,13 @@ CARS = [("#e10600", "#ffffff"), ("#14a6f7", "#0b1f33"), ("#ff8000", "#1b1b1b"),
 # Circuit corners as (x, y, radius), driven in this order. The first straight holds the start line.
 TRACKS = {
     "wide": dict(
-        size=(900, 926), width=34, line=345, drs=(0.30, 0.66),
-        corners=[(84, 712, 52), (848, 712, 58), (848, 584, 54), (644, 572, 52), (644, 450, 52), (848, 440, 54),
-                 (848, 318, 54), (644, 308, 56), (644, 150, 62), (462, 150, 62), (462, 560, 72), (286, 560, 72),
-                 (286, 150, 72), (84, 150, 72)],
-        slots=[(466, 648), (548, 648), (630, 648), (712, 648), (790, 648), (784, 516),
-               (702, 516), (772, 384), (676, 384), (806, 244), (712, 244), (712, 162), (553, 214),
-               (553, 292), (553, 370), (553, 448), (553, 526), (374, 648), (374, 476), (374, 394), (374, 312), (374, 230),
-               (185, 222), (185, 336), (185, 450), (185, 564)],
-        pit=dict(road=(160, 716, 766, 820), garages=[(300, 826), (405, 826), (510, 826), (615, 826), (720, 826)]), keys=(34, 900)),
+        size=(900, 600), width=30, line=338,
+        corners=[(46, 464, 54), (852, 464, 54), (852, 350, 54), (116, 350, 54), (116, 236, 54), (852, 236, 54), (852, 122, 54), (140, 122, 50), (46, 214, 60)],
+        slots=[(378 + 82 * i, 403) for i in range(6)] + [(x, 403) for x in (294, 207, 122)] +
+              [(188 + 79 * i, 289) for i in range(9)] + [(780 - 84 * i, 175) for i in range(8)],
+        pit=dict(road=(160, 466, 509, 766), garages=[(300, 551), (405, 551), (510, 551), (615, 551), (720, 551)]), keys=(26, 82)),
     "tall": dict(
-        size=(400, 1560), width=29, line=560, drs=None,
+        size=(400, 1560), width=29, line=560,
         corners=[(34, 1248, 40), (34, 150, 40), (366, 150, 58), (366, 272, 58), (104, 272, 58), (104, 394, 58),
                  (366, 394, 58), (366, 516, 58), (104, 516, 58), (104, 638, 58), (366, 638, 58), (366, 760, 58),
                  (104, 760, 58), (104, 882, 58), (366, 882, 58), (366, 1004, 58), (104, 1004, 58), (104, 1126, 58),
@@ -294,8 +290,6 @@ def draw(t, theme, layout):
     borders.append(line + circuit.length)
 
     css = (fonts("Race", "Label", "LabelBold") + "@keyframes trail{0%,100%{opacity:.25}50%{opacity:.6}}.trail{animation:trail .22s linear infinite}"
-           "@keyframes flag{0%,100%{transform:skewY(-7deg)}50%{transform:skewY(7deg)}}.flag{transform-box:fill-box;transform-origin:right center;animation:flag .7s ease-in-out infinite}"
-           "@keyframes drs{to{stroke-dashoffset:-32}}.drs{animation:drs .8s linear infinite}"
            "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
     label = "Race circuit. " + ". ".join(f"Sector {i + 1}, {title}: {', '.join(items)}" for i, (title, _, items) in enumerate(SECTORS)) + f". {PIT[0]}: {', '.join(PIT[2])}"
     squares = f'<rect width="5" height="5" fill="#fff"/><rect x="5" width="5" height="5" fill="#111"/><rect y="5" width="5" height="5" fill="#111"/><rect x="5" y="5" width="5" height="5" fill="#fff"/>'
@@ -324,7 +318,7 @@ def draw(t, theme, layout):
             out.append(f'<path d="{kerb}" fill="none" stroke="#fff" stroke-width="6"/><path d="{kerb}" fill="none" stroke="#e10600" stroke-width="6" stroke-dasharray="7 7"/>')
     out.append(f'<path d="{full}" fill="none" stroke="#565d66" stroke-width="1.5" stroke-dasharray="10 14"/>')
 
-    # grid boxes, start line, flag and DRS zone
+    # grid boxes and start line
     gap = 29 if wide else 26
     grid = [line - 18 - gap * i for i in range(len(CARS))]
     for i, place in enumerate(grid):
@@ -334,13 +328,6 @@ def draw(t, theme, layout):
     x, y, u = circuit.at(line + 6)
     angle = math.degrees(math.atan2(u[1], u[0]))
     out.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.1f})"><svg x="-5" y="{-road / 2}" width="10" height="{road}" viewBox="0 0 10 {road}"><rect width="10" height="{road}" fill="url(#check)"/></svg></g>')
-    if wide:
-        flag_x, flag_y, _ = circuit.at(line - 2, -road / 2 - 46)
-        out.append(f'<path d="M{flag_x:.0f} {flag_y + 30:.0f}V{flag_y:.0f}" stroke="{t["ink"]}" stroke-width="2.5" stroke-linecap="round"/>'
-                   f'<g class="flag"><svg x="{flag_x - 31:.0f}" y="{flag_y:.0f}" width="30" height="20" viewBox="0 0 30 20"><rect width="30" height="20" fill="url(#check)"/></svg></g>')
-        a, b = (150 + (712 - 150) * part for part in plan["drs"])
-        out.append(f'<path class="drs" d="M36 {a:.0f}V{b:.0f}" fill="none" stroke="#00b050" stroke-width="4" stroke-dasharray="20 12"/>'
-                   f'<g transform="translate(25 {(a + b) / 2:.0f}) rotate(-90)">' + text(0, 0, 13, t["muted"], "DRS zone", "LabelBold", "middle") + "</g>")
 
     # race timing shared by cars, boards and the lap counter
     clock, distance = race_pace(circuit, grid[0], FINISH - LIGHTS_OUT - .5)
@@ -381,13 +368,14 @@ def draw(t, theme, layout):
                    f'<mpath href="#lane{lane}"/></animateMotion><g transform="scale({1 if wide else .86})">{car(*CARS[i])}</g></g>')
 
     # header: title, start lights, lap counter
-    out.append(text(24, 62 if wide else 48, 34 if wide else 29, t["sea"], "SONTUNG GRAND PRIX", "Race"))
-    out.append(text(26, 84 if wide else 68, 15, t["muted"], f"{len(names) + len(PIT[2])} technologies, {len(SECTORS)} sectors, {LAPS} laps"))
-    lx, ly = (430, 26) if wide else (22, 82)
-    out.append(f'<rect x="{lx}" y="{ly}" width="172" height="{44 if wide else 34}" rx="8" fill="#14171b" stroke="#444c56"/>')
+    out.append(text(24, 52 if wide else 48, 32 if wide else 29, t["sea"], "SONTUNG GRAND PRIX", "Race"))
+    if not wide:  # the wide circuit has its colour key here
+        out.append(text(26, 68, 15, t["muted"], f"{len(names) + len(PIT[2])} technologies, {len(SECTORS)} sectors, {LAPS} laps"))
+    lx, ly = (430, 19) if wide else (22, 82)
+    out.append(f'<rect x="{lx}" y="{ly}" width="172" height="{40 if wide else 34}" rx="8" fill="#14171b" stroke="#444c56"/>')
     for i in range(5):
         on = .9 + i * .8
-        out.append(f'<circle cx="{lx + 22 + i * 32}" cy="{ly + (22 if wide else 17)}" r="{11 if wide else 10}" fill="#2b3036" stroke="#05070a" stroke-width="2">'
+        out.append(f'<circle cx="{lx + 22 + i * 32}" cy="{ly + (20 if wide else 17)}" r="{11 if wide else 10}" fill="#2b3036" stroke="#05070a" stroke-width="2">'
                    f'{steps([(0, "#2b3036"), (on, "#ff1e12"), (LIGHTS_OUT, "#2b3036")], "fill")}</circle>')
     lap_two = moment(circuit.length + line - grid[0])
     board = [("ON THE GRID", 0, LIGHTS_OUT), ("LIGHTS OUT!", LIGHTS_OUT, LIGHTS_OUT + 1.6), ("LAP 1/2", LIGHTS_OUT + 1.6, lap_two),

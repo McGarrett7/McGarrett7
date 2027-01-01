@@ -30,17 +30,17 @@ def heading(name, title, t):
            "@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}.pulse{animation:pulse 2.4s ease-in-out infinite}"
            "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
     # no viewBox on purpose: the line stretches with the page while the letters keep their size
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="74" role="img" aria-label="{title}">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="56" role="img" aria-label="{title}">
 <style>{css}</style>
 <defs>
 <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="260" y2="0" spreadMethod="reflect"><stop offset="0" stop-color="{t["sea"]}"/><stop offset="1" stop-color="{t["deep"]}"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="520 0" dur="6s" repeatCount="indefinite"/></linearGradient>
 <linearGradient id="rule"><stop offset="0" stop-color="{t["sea"]}"/><stop offset=".6" stop-color="{t["sea"]}" stop-opacity=".55"/><stop offset="1" stop-color="{t["sea"]}" stop-opacity=".12"/></linearGradient>
 <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="-8" y1="0" x2="-125" y2="0"><stop offset="0" stop-color="{t["glow"]}" stop-opacity=".9"/><stop offset="1" stop-color="{t["glow"]}" stop-opacity="0"/></linearGradient>
 </defs>
-{text(2, 36, 30, "url(#ink)", title, "Display")}
-<rect x="0" y="56" width="100%" height="3" rx="1.500" fill="url(#rule)"/>
-<rect class="pulse" x="0" y="53" width="64" height="9" rx="4.500" fill="{t["sea"]}"/>
-<svg x="-10%" y="57" overflow="visible"><animate attributeName="x" values="-10%;116%" dur="7s" repeatCount="indefinite"/>{runner(name, t)}</svg>
+{text(2, 28, 27, "url(#ink)", title, "Display")}
+<rect x="0" y="43" width="100%" height="3" rx="1.500" fill="url(#rule)"/>
+<rect class="pulse" x="0" y="40" width="64" height="9" rx="4.500" fill="{t["sea"]}"/>
+<svg x="-10%" y="44" overflow="visible"><animate attributeName="x" values="-10%;116%" dur="7s" repeatCount="indefinite"/>{runner(name, t)}</svg>
 </svg>
 '''
 
