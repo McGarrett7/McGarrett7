@@ -43,7 +43,7 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stack-tall-dark.svg">
     <source media="(max-width: 600px)" srcset="assets/stack-tall-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/stack-wide-dark.svg">
-    <img src="assets/stack-wide-light.svg" width="100%" alt="Race circuit with one kind of technology in each sector. Big data: Apache NiFi, Apache Hadoop, Apache Spark, Apache Airflow, Apache Kafka, Pentaho. Languages: Python, SQL, R, Java, C++. Databases and storage: MySQL, PostgreSQL, Oracle, MongoDB, MinIO, Ceph. Libraries: pandas, NumPy, SciPy, scikit-learn, PyTorch, PyTorch Geometric. Tools: Jupyter, Git, Tableau, Linux, Grafana, Docker, Ubuntu and Ubuntu Server.">
+    <img src="assets/stack-wide-light.svg" width="100%" alt="Race on the Red Bull Ring with one kind of technology in each sector. Big data: Apache NiFi, Apache Hadoop, Apache Spark, Apache Airflow, Apache Kafka, Pentaho. Languages: Python, SQL, R, Java, C++. Databases and storage: MySQL, PostgreSQL, Oracle, MongoDB, MinIO, Ceph. Libraries: pandas, NumPy, SciPy, scikit-learn, PyTorch, PyTorch Geometric. Tools: Jupyter, Git, Tableau, Linux, Grafana, Docker, Ubuntu and Ubuntu Server.">
   </picture>
 </p>
 

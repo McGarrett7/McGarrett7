@@ -4,6 +4,7 @@ Runs in GitHub Actions with GITHUB_TOKEN. Standard library only.
 Usage: python scripts/profile_cards.py <output_dir> [saved_response.json]
 """
 import json
+import math
 import os
 import sys
 import urllib.request
@@ -44,15 +45,14 @@ THEMES = {
 }
 FONTS = fonts("Display", "Label", "LabelBold")
 TOP_LANGUAGES = 5
+SHORT_NAMES = {"Jupyter Notebook": "Jupyter"}
 TROPHIES = trophy_room  # trophy_room: football club trophy room, podium: race podium
 STYLE = """<style>
 @keyframes wave{0%,24%,100%{transform:none}10%{transform:scaleY(1.35)}}
 .bar{transform-box:fill-box;transform-origin:bottom;animation:wave 4s ease-in-out infinite}
-@keyframes sheen{0%{transform:translateX(-90px)}60%,100%{transform:translateX(450px)}}
-.sheen{animation:sheen 4s ease-in-out infinite}
-@keyframes pulse{0%,20%,100%{transform:none}8%{transform:scale(1.5)}}
-.dot{transform-box:fill-box;transform-origin:center;animation:pulse 4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}.sheen{display:none}}
+@keyframes needle{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.needle{animation:needle 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>"""
 
 
@@ -131,25 +131,35 @@ def activity_card(theme, user):
     return card(theme, f"{total} contributions in the last year", parts)
 
 
+def gauge(x, y, r, share, color, theme):
+    """Cockpit dial from 0 to 100% with a slightly trembling needle."""
+    def point(part, distance):
+        angle = math.radians(-225 + 270 * part)
+        return f"{x + distance * math.cos(angle):.1f} {y + distance * math.sin(angle):.1f}"
+
+    def arc(part):
+        return f"M{point(0, r - 5)}A{r - 5} {r - 5} 0 {int(part > 2 / 3)} 1 {point(part, r - 5)}"
+
+    weight = r / 11
+    ticks = "".join(f"M{point(i / 10, r * .8)}L{point(i / 10, r * .69)}" for i in range(11))
+    return (f'<circle cx="{x}" cy="{y}" r="{r}" fill="#0c1218" stroke="{theme["line"]}" stroke-width="1.5"/><path d="{ticks}" stroke="#8b98a5"/>'
+            f'<path d="{arc(1)}" fill="none" stroke="#2c3742" stroke-width="{weight:.1f}" stroke-linecap="round"/><path d="{arc(share)}" fill="none" stroke="{color}" stroke-width="{weight:.1f}" stroke-linecap="round"/>'
+            f'<g class="needle" style="transform-origin:{x}px {y}px"><path transform="translate({x} {y}) rotate({-225 + 270 * share:.1f})" d="M-4-{r * .045:.1f}L{r * .74:.1f} 0L-4 {r * .045:.1f}Z" fill="#ffd43b"/></g><circle cx="{x}" cy="{y}" r="{r * .09:.1f}" fill="#dfe6ec"/>')
+
+
 def language_card(theme, shares):
-    parts = [
-        text(20, 33, 16, theme["accent"], "Languages", "Display"),
-        text(340, 33, 13, theme["muted"], "average share per repository", anchor="end"),
-        '<clipPath id="bar"><rect x="20" y="46" width="320" height="9" rx="4.500"/></clipPath><g clip-path="url(#bar)">',
-    ]
-    x = 20.0
-    for _, share, color in shares:
-        parts.append(f'<rect x="{x:.2f}" y="46" width="{share * 320 + 0.3:.2f}" height="9" fill="{color}"/>')
-        x += share * 320
-    parts.append('<path class="sheen" d="M0 46H40L31 55H-9Z" fill="#fff" opacity=".45"/></g>')
+    """Cockpit instruments: a large dial for the main language and a small one for each of the others."""
+    parts = [text(344, 23, 16, theme["accent"], "Languages", "Display", "end")]
     for index, (name, share, color) in enumerate(shares):
-        left, top = 20 + 168 * (index % 2), 78 + 19 * (index // 2)
-        parts += [
-            f'<circle class="dot" style="animation-delay:{index * .35:.2f}s" cx="{left + 4}" cy="{top - 4.5}" r="4" fill="{color}"/>',
-            text(left + 14, top, 13, theme["ink"], name),
-            text(left + 152, top, 13, theme["muted"], f"{share:.0%}", anchor="end"),
-        ]
-    return card(theme, "Languages: " + ", ".join(f"{n} {s:.0%}" for n, s, _ in shares), parts)
+        name = SHORT_NAMES.get(name, name)
+        if index == 0:
+            parts += [gauge(56, 52, 44, share, color, theme), text(56, 83, 15, "#ffffff", f"{share:.0%}", "LabelBold", "middle"),
+                      text(56, 116, 14.5, theme["ink"], name, "LabelBold", "middle")]
+        else:
+            x = 80 + 50 * index
+            parts += [gauge(x, 59, 23, share, color, theme), text(x, 99, 13.5, theme["ink"], f"{share:.0%}", "LabelBold", "middle"),
+                      text(x, 115, min(12, round(84 / len(name), 1)), theme["muted"], name, "Label", "middle")]
+    return card(theme, "Languages, average share per repository: " + ", ".join(f"{n} {s:.0%}" for n, s, _ in shares), parts)
 
 
 def main():
