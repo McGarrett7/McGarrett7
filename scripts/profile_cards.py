@@ -9,11 +9,12 @@ import os
 import sys
 import urllib.request
 from html import escape
+from datetime import date
 from pathlib import Path
 
 from art_kit import fonts
 from podium import podium
-from radar import radar
+from radar import PLANE, radar
 from trophy_room import trophy_room
 from views import banner, read_views
 
@@ -56,8 +57,8 @@ STYLE = """<style>
 </style>"""
 
 
-def fetch(login, token):
-    body = json.dumps({"query": QUERY, "variables": {"login": login}}).encode()
+def fetch(login, token, query=QUERY):
+    body = json.dumps({"query": query, "variables": {"login": login}}).encode()
     request = urllib.request.Request(
         "https://api.github.com/graphql",
         data=body,
@@ -65,6 +66,19 @@ def fetch(login, token):
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
+
+
+def yearly_query(first):
+    """Contributions of every calendar year since the account was opened."""
+    years = "".join(f'y{year}: contributionsCollection(from: "{year}-01-01T00:00:00Z", to: "{year}-12-31T23:59:59Z") {{ contributionCalendar {{ totalContributions }} }} '
+                    for year in range(first, date.today().year + 1))
+    return f"query($login: String!) {{ user(login: $login) {{ {years}}} }}"
+
+
+def check(payload):
+    if payload.get("errors") or not (payload.get("data") or {}).get("user"):
+        sys.exit(f"GitHub API error: {payload.get('errors') or payload}")
+    return payload["data"]["user"]
 
 
 def language_shares(repositories):
@@ -131,6 +145,26 @@ def activity_card(theme, user):
     return card(theme, f"{total} contributions in the last year", parts)
 
 
+def yearly_card(theme, years):
+    """Contributions per year as a flight path. years: [(year, contributions), ...], oldest first."""
+    shown = years[-8:]
+    peak = max([count for _, count in shown] + [1])
+    step = 292 / max(len(shown) - 1, 1)
+    points = [(34 + step * i, 100 - 46 * count / peak) for i, (_, count) in enumerate(shown)]
+    path = f"M{points[0][0]:.1f} {points[0][1]:.1f}"
+    for (a, b), (c, d) in zip(points, points[1:]):
+        path += f"C{(a + c) / 2:.1f} {b:.1f} {(a + c) / 2:.1f} {d:.1f} {c:.1f} {d:.1f}"
+    summary = f"{sum(count for _, count in years):,} since {years[0][0]}"
+    parts = [text(16, 25, 16, theme["accent"], "Contributions", "Display"), text(344, 24, 13, theme["muted"], summary, anchor="end"),
+             f'<path d="{path}V104H34Z" fill="{theme["accent"]}" opacity=".12"/><path d="M16 104H344" stroke="{theme["line"]}" stroke-width="1.5"/>'
+             f'<path d="{path}" fill="none" stroke="{theme["accent"]}" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>']
+    for (x, y), (year, count) in zip(points, shown):
+        parts += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{theme["bg"]}" stroke="{theme["accent"]}" stroke-width="2"/>',
+                  text(round(x, 1), round(y - 10, 1), 12.5, theme["ink"], f"{count:,}", "LabelBold", "middle"), text(round(x, 1), 120, 12, theme["muted"], year, anchor="middle")]
+    parts.append(f'<g><animateMotion path="{path}" dur="9s" rotate="auto" repeatCount="indefinite"/><path transform="scale(.36)" d="{PLANE}" fill="#ffb020" stroke="{theme["bg"]}" stroke-width="3"/></g>')
+    return card(theme, f"Contributions per year, {summary}: " + ", ".join(f"{year} {count}" for year, count in years), parts)
+
+
 def gauge(x, y, r, share, color, theme):
     """Cockpit dial from 0 to 100% with a slightly trembling needle."""
     def point(part, distance):
@@ -165,12 +199,13 @@ def language_card(theme, shares):
 def main():
     output = Path(sys.argv[1])
     if len(sys.argv) > 2:
-        payload = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+        user = check(json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")))
+        years = [(int(year), count) for year, count in user["years"].items()]
     else:
-        payload = fetch(os.environ["PROFILE_LOGIN"], os.environ["GITHUB_TOKEN"])
-    if payload.get("errors") or not payload.get("data", {}).get("user"):
-        sys.exit(f"GitHub API error: {payload.get('errors') or payload}")
-    user = payload["data"]["user"]
+        access = os.environ["PROFILE_LOGIN"], os.environ["GITHUB_TOKEN"]
+        user = check(fetch(*access))
+        yearly = check(fetch(*access, yearly_query(int(user["createdAt"][:4]))))
+        years = [(int(name[1:]), part["contributionCalendar"]["totalContributions"]) for name, part in yearly.items()]
     shares = language_shares(user["own"]["nodes"])
     views = 1234 if len(sys.argv) > 2 else read_views(os.environ["PROFILE_LOGIN"])
     print(f"Profile views: {views}")
@@ -178,6 +213,7 @@ def main():
     for name, theme in THEMES.items():
         (output / f"header-{name}.svg").write_text(banner(name, views), encoding="utf-8")
         (output / f"activity-{name}.svg").write_text(activity_card(theme, user), encoding="utf-8")
+        (output / f"yearly-{name}.svg").write_text(yearly_card(theme, years), encoding="utf-8")
         (output / f"languages-{name}.svg").write_text(language_card(theme, shares), encoding="utf-8")
         for layout in ("wide", "tall"):
             (output / f"radar-{layout}-{name}.svg").write_text(radar(name, layout, user["contributionsCollection"]["contributionCalendar"]["weeks"]), encoding="utf-8")
