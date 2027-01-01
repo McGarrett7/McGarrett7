@@ -5,16 +5,16 @@
   </picture>
 </p>
 
-<p align="center">
+<!-- <p align="center">
   Pursuing a <b>Master's degree in Data Science</b> at <a href="https://hus.vnu.edu.vn/">HUS-VNU</a><br>
   Graduated with a <b>Bachelor's degree in Computer Science</b> from <a href="https://uet.vnu.edu.vn">UET-VNU</a>
-</p>
+</p> -->
 
-<p align="center">
+<!-- <p align="center">
   <a href="https://www.linkedin.com/in/sontungarrett72"><b>LinkedIn</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/McGarrett7?tab=repositories"><b>Repositories</b></a>
 </p>
-
+--> 
 <h3>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/heading-overview-dark.svg">
