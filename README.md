@@ -67,15 +67,17 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/snake-caption-dark.svg">
-    <img src="assets/snake-caption-light.svg" width="600" alt="Watch a 🐍 eating my contribution graph">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/radar-caption-dark.svg">
+    <img src="assets/radar-caption-light.svg" width="440" alt="My contributions on the radar">
   </picture>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/github-snake-dark.svg">
-    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/github-snake.svg" alt="Snake animation eating my contribution graph">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-tall-dark.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-tall-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-wide-dark.svg">
+    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-wide-light.svg" width="100%" alt="Air traffic radar of the last year: every day with contributions is an aircraft, the busiest days are listed as flights">
   </picture>
 </p>
 
