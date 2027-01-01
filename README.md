@@ -59,7 +59,12 @@
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/activity-dark.svg">
     <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/activity-light.svg" width="360" alt="Contributions in the last year, commits, pull requests and repositories">
   </picture> -->
-  
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/yearly-dark.svg">
+    <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/yearly-light.svg" width="360" alt="Contributions per year">
+  </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/languages-dark.svg">
     <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/languages-light.svg" width="360" alt="Most used languages">
