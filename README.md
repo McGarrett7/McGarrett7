@@ -5,7 +5,6 @@
   </picture>
 </p>
 
-<img src="https://profile-views.mcgarrett7.workers.dev/hit.svg" width="1" height="1" alt="">
 <!-- <img src="https://komarev.com/ghpvc/?username=McGarrett7&style=flat" width="0.1" height="0.1" alt=""> -->
 
 <!-- <p align="center">
@@ -105,3 +104,5 @@
     <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/trophies-wide-light.svg" width="100%" alt="Trophies for my best GitHub results: commits, pull requests, repositories, stars, followers, issues, reviews and experience">
   </picture>
 </p>
+
+<img src="https://profile-views.mcgarrett7.workers.dev/hit.svg" width="1" height="1" alt="">
