@@ -5,7 +5,8 @@
   </picture>
 </p>
 
-<img src="https://komarev.com/ghpvc/?username=McGarrett7&style=flat" width="0.1" height="0.1" alt=""> 
+<img src="https://profile-views.mcgarrett7.workers.dev/hit.svg" width="1" height="1" alt="">
+<!-- <img src="https://komarev.com/ghpvc/?username=McGarrett7&style=flat" width="0.1" height="0.1" alt=""> -->
 
 <!-- <p align="center">
   Pursuing a <b>Master's degree in Data Science</b> at <a href="https://hus.vnu.edu.vn/">HUS-VNU</a><br>

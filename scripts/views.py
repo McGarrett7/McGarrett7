@@ -1,13 +1,13 @@
 """Profile views counter drawn inside the banner. Used by profile_cards.py; standard library only.
 
-The count comes from komarev.com, which also counts the visits (through a 1 x 1 image at the end of README.md).
+The count comes from the Cloudflare Worker in counter/, which also counts the visits (through a 1 x 1 image at the end of README.md).
 """
 import re
 import urllib.request
 
 from art_kit import ASSETS, THEMES, text
 
-COUNTER = "https://komarev.com/ghpvc/?username={login}&style=flat"
+COUNTER = "https://profile-views.mcgarrett7.workers.dev/count"
 PUBLISHED = "https://raw.githubusercontent.com/{login}/{login}/output/header-light.svg"
 LEFT, TOP, SCALE = 3, 124, .72  # place and size inside the banner
 
@@ -20,7 +20,7 @@ def get(url):
 
 def read_views(login):
     """Current count; the last published count if the counter is down; None if neither is available."""
-    for url, pattern in ((COUNTER, r">\s*(\d[\d,. ]*)\s*</text>"), (PUBLISHED, r'data-views="(\d+)"')):
+    for url, pattern in ((COUNTER, r'"views":\s*(\d+)'), (PUBLISHED, r'data-views="(\d+)"')):
         try:
             found = re.findall(pattern, get(url.format(login=login)))
         except OSError as error:

@@ -1,0 +1,10 @@
+# Deploy: cd counter && npx wrangler deploy
+name = "profile-views"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "profile-views"
+database_id = "23272e6f-b77d-4259-9a3a-dddf58181379"
