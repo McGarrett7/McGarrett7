@@ -24,9 +24,9 @@
 
 <p align="center">
   <picture>
+    <source media="(min-width: 601px) and (prefers-color-scheme: dark)" srcset="assets/overview-wide-dark.svg">
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/overview-tall-dark.svg">
     <source media="(max-width: 600px)" srcset="assets/overview-tall-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/overview-wide-dark.svg">
     <img src="assets/overview-wide-light.svg" width="100%" alt="A universe with Data Science as its sun. Areas of interest are planets: data engineering, machine learning, graph learning, knowledge graphs, statistics. Hobbies are moons of a ringed planet: tennis, football, volleyball, music, photography, films, travelling.">
   </picture>
 </p>
@@ -40,9 +40,9 @@
 
 <p align="center">
   <picture>
+    <source media="(min-width: 601px) and (prefers-color-scheme: dark)" srcset="assets/stack-wide-dark.svg">
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stack-tall-dark.svg">
     <source media="(max-width: 600px)" srcset="assets/stack-tall-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/stack-wide-dark.svg">
     <img src="assets/stack-wide-light.svg" width="100%" alt="Race on the Hanoi Street Circuit with one kind of technology in each sector. Big data: Apache NiFi, Apache Hadoop, Apache Spark, Apache Airflow, Apache Kafka, Pentaho. Languages: Python, SQL, R, Java, C++. Databases and storage: MySQL, PostgreSQL, Oracle, MongoDB, MinIO, Ceph. Libraries: pandas, NumPy, SciPy, scikit-learn, PyTorch, PyTorch Geometric. Tools: Jupyter, Git, Tableau, Linux, Grafana, Docker, Ubuntu and Ubuntu Server.">
   </picture>
 </p>
@@ -80,9 +80,9 @@
 
 <p align="center">
   <picture>
+    <source media="(min-width: 601px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-wide-dark.svg">
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-tall-dark.svg">
     <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-tall-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-wide-dark.svg">
     <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/radar-wide-light.svg" width="720" alt="Air traffic radar of the last year: every day with contributions is an aircraft, the busiest days are listed as flights">
   </picture>
 </p>
@@ -96,9 +96,9 @@
 
 <p align="center">
   <picture>
+    <source media="(min-width: 601px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/trophies-wide-dark.svg">
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/trophies-tall-dark.svg">
     <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/trophies-tall-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/trophies-wide-dark.svg">
     <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/trophies-wide-light.svg" width="100%" alt="Trophies for my best GitHub results: commits, pull requests, repositories, stars, followers, issues, reviews and experience">
   </picture>
 </p>
