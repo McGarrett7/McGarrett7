@@ -105,4 +105,4 @@
   </picture>
 </p>
 
-<img src="https://profile-views.mcgarrett7.workers.dev/hit.svg" width="1" height="1" alt="">
+<img src="https://profile-views.mcgarrett7.workers.dev/hit.svg" width="0.1" height="0.1" alt="">
