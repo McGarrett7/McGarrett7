@@ -5,6 +5,8 @@
   </picture>
 </p>
 
+<img src="https://komarev.com/ghpvc/?username=McGarrett7&style=flat" width="0.1" height="0.1" alt=""> 
+
 <!-- <p align="center">
   Pursuing a <b>Master's degree in Data Science</b> at <a href="https://hus.vnu.edu.vn/">HUS-VNU</a><br>
   Graduated with a <b>Bachelor's degree in Computer Science</b> from <a href="https://uet.vnu.edu.vn">UET-VNU</a>
@@ -102,4 +104,3 @@
     <img src="https://raw.githubusercontent.com/McGarrett7/McGarrett7/output/trophies-wide-light.svg" width="100%" alt="Trophies for my best GitHub results: commits, pull requests, repositories, stars, followers, issues, reviews and experience">
   </picture>
 </p>
-<!-- <img src="https://komarev.com/ghpvc/?username=McGarrett7&style=flat" width="1" height="1" alt=""> -->
